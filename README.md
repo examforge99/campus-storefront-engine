@@ -20,11 +20,11 @@ Open `index.html` and edit only the `SITE_CONFIG` object near the top of the scr
 
 - `brand`: business name, initials, tagline, logo URL, Instagram handle.
 - `theme`: primary/secondary/accent/background colours, fonts, weights, corner radius.
-- `store`: opening status, hours, location, payment note, WhatsApp number, currency.
+- `store`: hero product/banner image, opening schedule, location, payment note, WhatsApp number, currency.
 - `catalog`: category tabs, catalogue heading, sold-out visibility, products.
 - `ordering`: quantity selector, maximum quantity, order message options.
 
-WhatsApp number format: country code plus number, digits only. Example format: `2348012345678`. Replace the demo number before publishing.
+WhatsApp number format: country code plus number, digits only. Example format: `2348012345678`. Replace the demo number before publishing.\n\n### Hero image and automatic opening status\n\n- Set `store.heroImageUrl` to a public HTTPS image URL. Leave it empty to use the brand-colour gradient without a photo.\n- Set `store.openingHours.open` and `close` in 24-hour `HH:MM` format (for example `08:00` and `22:00`).\n- Set `store.openingHours.days` using JavaScript weekday numbers: Sunday `0`, Monday `1`, ... Saturday `6`.\n- Set `store.openingHours.timezone`, normally `Africa/Lagos` for Nigerian vendors.\n- The storefront calculates `Open now` or `Closed` from the schedule and refreshes the status every minute. The visible hours are generated from the same schedule, so there is no separate status label to keep updating.
 
 ### Product shape
 
