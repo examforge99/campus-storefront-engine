@@ -50,7 +50,7 @@
       <label class="sr-only" for="search">Search products</label>
       <div id="search-wrap" class="flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-3 focus-within:ring-2" style="--tw-ring-color:var(--brand-primary)">
         <span class="text-lg text-slate-400" aria-hidden="true">⌕</span>
-        <input id="search" type="search" placeholder="Search products..." class="w-full bg-transparent text-sm outline-none placeholder:text-slate-400">
+        <input id="search" type="search" maxlength="100" autocomplete="off" spellcheck="false" placeholder="Search products..." class="w-full bg-transparent text-sm outline-none placeholder:text-slate-400">
       </div>
       <nav id="category-tabs" aria-label="Filter by category" class="pill-scroll mt-4 flex gap-2 overflow-x-auto pb-1"></nav>
     </section>
@@ -409,11 +409,13 @@
         let quantity = null;
         if (config.ordering.askForQuantity) {
           quantity = document.createElement("input");
-          quantity.type = "number";
-          quantity.min = "1";
-          quantity.max = "99";
-          quantity.value = "1";
+          quantity.type = "text";
           quantity.inputMode = "numeric";
+          quantity.maxLength = 2;
+          quantity.pattern = "[0-9]{1,2}";
+          quantity.autocomplete = "off";
+          quantity.spellcheck = false;
+          quantity.value = "1";
           quantity.setAttribute("aria-label", "Quantity for " + product.name);
           quantity.className = "mb-2 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none";
         }
@@ -431,13 +433,12 @@
             order.href = whatsappUrl(orderMessage(product, qty));
           };
           quantity.addEventListener("input", () => {
-            const raw = quantity.value.trim();
-            if (raw !== "") {
-              const parsed = Number(raw);
-              if (Number.isFinite(parsed)) {
-                const clamped = Math.max(1, Math.min(99, Math.trunc(parsed)));
-                quantity.value = String(clamped);
-              }
+            // Accept digits only and enforce the two-character limit before using the value.
+            const digits = quantity.value.replace(/\\D/g, "").slice(0, 2);
+            quantity.value = digits;
+            if (digits !== "") {
+              const parsed = Number(digits);
+              quantity.value = String(Math.max(1, Math.min(99, parsed)));
             }
             updateOrderQuantity();
           });
@@ -477,7 +478,13 @@
       $("#empty-state").classList.toggle("hidden", products.length !== 0);
     }
 
-    $("#search").addEventListener("input", (event) => { state.search = event.target.value; renderProducts(); });
+    $("#search").addEventListener("input", (event) => {
+      // Search is local-only; strip control characters and cap the query length.
+      const cleaned = event.target.value.replace(/[\\u0000-\\u001F\\u007F]/g, "").slice(0, 100);
+      if (event.target.value !== cleaned) event.target.value = cleaned;
+      state.search = cleaned.toLowerCase();
+      renderProducts();
+    });
     applyTheme();
     renderHeader();
     renderCategories();
