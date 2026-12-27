@@ -162,10 +162,15 @@
     }
 
     function orderMessage(product, quantity) {
-      let message = safe(config.ordering.greeting, "Hello! I'd like to place an order.") + "\n\n" + product.name;
+      const storeName = safe(config.brand.name, "your store");
+      let message = safe(config.ordering.greeting, "Hello! I'd like to make an enquiry.") +
+        "\n\nI'd like to know more about this product from " + storeName + ":" +
+        "\n\nProduct: " + safe(product.name, "Selected product");
+      if (product.desc) message += "\nDescription: " + product.desc;
       if (config.ordering.includePriceInMessage) message += "\nPrice: " + money(product.price);
       if (quantity) message += "\nQuantity: " + quantity;
-      message += "\n\nPlease confirm availability. Thank you!";
+      message += "\n\nCould you please share more details and confirm if it is available?" +
+        "\nThank you!";
       return message;
     }
 
