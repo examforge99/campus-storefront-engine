@@ -23,11 +23,11 @@
   </style>
 </head>
 <body class="min-h-screen text-slate-900 antialiased">
-  <main id="storefront" class="mx-auto min-h-screen max-w-md bg-white shadow-xl">
+  <main id="storefront" class="mx-auto min-h-screen w-full max-w-6xl bg-white shadow-xl">
     <header id="store-header" class="relative isolate overflow-hidden text-white">
       <div id="hero-image" class="absolute inset-0 -z-20 bg-cover bg-center"></div>
       <div class="absolute inset-0 -z-10 bg-gradient-to-r from-black/85 via-black/65 to-black/20"></div>
-      <div class="p-5 pb-4">
+      <div class="mx-auto max-w-5xl p-5 pb-4 sm:p-7 lg:p-8">
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0">
             <div id="brand-mark" class="mb-3 flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl bg-white/10 text-lg font-black ring-1 ring-white/20">ST</div>
@@ -46,7 +46,7 @@
       </div>
     </header>
 
-    <section class="px-4 pt-4">
+    <section class="mx-auto max-w-5xl px-4 pt-4 sm:px-6 lg:pt-6">
       <label class="sr-only" for="search">Search products</label>
       <div id="search-wrap" class="flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-3 focus-within:ring-2" style="--tw-ring-color:var(--brand-primary)">
         <span class="text-lg text-slate-400" aria-hidden="true">⌕</span>
@@ -55,21 +55,21 @@
       <nav id="category-tabs" aria-label="Filter by category" class="pill-scroll mt-4 flex gap-2 overflow-x-auto pb-1"></nav>
     </section>
 
-    <section class="px-4 pb-28 pt-4">
+    <section class="mx-auto max-w-5xl px-4 pb-28 pt-4 sm:px-6 lg:pt-6">
       <div class="mb-3 flex items-center justify-between">
         <h2 id="catalog-title" class="font-heading font-bold">Explore our products</h2>
         <span id="result-count" class="text-xs text-slate-500"></span>
       </div>
-      <div id="product-grid" class="grid grid-cols-2 gap-3"></div>
+      <div id="product-grid" class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5"></div>
       <p id="empty-state" class="hidden rounded-2xl border border-dashed border-slate-300 px-4 py-10 text-center text-sm text-slate-500">No products match that search.</p>
     </section>
 
-    <footer class="px-4 pb-28 text-center text-xs text-slate-400">
+    <footer class="mx-auto max-w-5xl px-4 pb-28 text-center text-xs text-slate-400 sm:px-6">
       <span id="footer-brand">Your Store</span>
       <span id="instagram-wrap"> · Find us on <a id="instagram-link" class="font-semibold brand-text" href="#" target="_blank" rel="noopener">Instagram</a></span>
     </footer>
 
-    <div class="safe-bottom fixed inset-x-0 bottom-0 z-20 mx-auto max-w-md border-t border-slate-200 bg-white/95 px-4 pt-3 backdrop-blur">
+    <div class="safe-bottom fixed inset-x-0 bottom-0 z-20 mx-auto w-full max-w-6xl border-t border-slate-200 bg-white/95 px-4 pt-3 backdrop-blur sm:px-6">
       <a id="sticky-order" href="#" target="_blank" rel="noopener" class="brand-bg flex min-h-14 items-center justify-center gap-2 rounded-2xl px-4 py-3 text-center text-sm font-bold text-white shadow-lg transition active:scale-[.99]">
         <span aria-hidden="true" class="text-lg">◉</span><span id="sticky-label">Chat &amp; Order on WhatsApp</span>
       </a>
