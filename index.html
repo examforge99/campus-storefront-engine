@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#064e3b">
+  <title>Storefront</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <style>
+    :root { --brand-primary:#047857; --brand-secondary:#064e3b; --brand-accent:#facc15; --page-bg:#f5f7f6; --card-radius:20px; }
+    body { background:var(--page-bg); font-family:var(--font-body),sans-serif; }
+    .font-heading { font-family:var(--font-heading),sans-serif; }
+    .safe-bottom { padding-bottom:max(1rem,env(safe-area-inset-bottom)); }
+    .product-image { aspect-ratio:4/3; }
+    .pill-scroll { scrollbar-width:none; }
+    .pill-scroll::-webkit-scrollbar { display:none; }
+    .store-card { border-radius:var(--card-radius); }
+    .brand-bg { background:var(--brand-primary); }
+    .brand-text { color:var(--brand-primary); }
+    .brand-ring:focus { outline:2px solid var(--brand-primary); outline-offset:2px; }
+  </style>
+</head>
+<body class="min-h-screen text-slate-900 antialiased">
+  <main id="storefront" class="mx-auto min-h-screen max-w-md bg-white shadow-xl">
+    <header id="store-header" class="overflow-hidden text-white">
+      <div class="p-5 pb-4">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div id="brand-mark" class="mb-3 flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl bg-white/10 text-lg font-black ring-1 ring-white/20">ST</div>
+            <p id="eyebrow" class="mb-1 text-[10px] font-bold uppercase tracking-[.2em] text-white/70"></p>
+            <h1 id="brand-name" class="font-heading text-2xl font-extrabold tracking-tight">Your Store</h1>
+            <p id="tagline" class="mt-1 text-sm text-white/80"></p>
+          </div>
+          <span id="status-badge" class="shrink-0 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold ring-1 ring-white/20">Open</span>
+        </div>
+        <div id="store-meta" class="mt-5 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-white/15 pt-4 text-xs text-white/85">
+          <p>◷ <span id="hours"></span></p>
+          <p class="truncate">⌖ <span id="location"></span></p>
+          <p class="col-span-2">▣ <span id="payment-note"></span></p>
+        </div>
+      </div>
+    </header>
+
+    <section class="px-4 pt-4">
+      <label class="sr-only" for="search">Search products</label>
+      <div id="search-wrap" class="flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-3 focus-within:ring-2" style="--tw-ring-color:var(--brand-primary)">
+        <span class="text-lg text-slate-400" aria-hidden="true">⌕</span>
+        <input id="search" type="search" placeholder="Search products..." class="w-full bg-transparent text-sm outline-none placeholder:text-slate-400">
+      </div>
+      <nav id="category-tabs" aria-label="Filter by category" class="pill-scroll mt-4 flex gap-2 overflow-x-auto pb-1"></nav>
+    </section>
+
+    <section class="px-4 pb-28 pt-4">
+      <div class="mb-3 flex items-center justify-between">
+        <h2 id="catalog-title" class="font-heading font-bold">Explore our products</h2>
+        <span id="result-count" class="text-xs text-slate-500"></span>
+      </div>
+      <div id="product-grid" class="grid grid-cols-2 gap-3"></div>
+      <p id="empty-state" class="hidden rounded-2xl border border-dashed border-slate-300 px-4 py-10 text-center text-sm text-slate-500">No products match that search.</p>
+    </section>
+
+    <footer class="px-4 pb-28 text-center text-xs text-slate-400">
+      <span id="footer-brand">Your Store</span>
+      <span id="instagram-wrap"> · Find us on <a id="instagram-link" class="font-semibold brand-text" href="#" target="_blank" rel="noopener">Instagram</a></span>
+    </footer>
+
+    <div class="safe-bottom fixed inset-x-0 bottom-0 z-20 mx-auto max-w-md border-t border-slate-200 bg-white/95 px-4 pt-3 backdrop-blur">
+      <a id="sticky-order" href="#" target="_blank" rel="noopener" class="brand-bg flex min-h-14 items-center justify-center gap-2 rounded-2xl px-4 py-3 text-center text-sm font-bold text-white shadow-lg transition active:scale-[.99]">
+        <span aria-hidden="true" class="text-lg">◉</span><span id="sticky-label">Chat &amp; Order on WhatsApp</span>
+      </a>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================
+    // CLIENT EDIT ZONE: change this object for each storefront.
+    // Keep the property names; edit the values and product entries.
+    // WhatsApp number must include country code, digits only.
+    // =========================================================
+    const SITE_CONFIG = {
+      brand: {
+        name: "TwoMunch",
+        initials: "TM",
+        tagline: "Eat Good. Feel Good.",
+        eyebrow: "Freshly made for you",
+        logoUrl: "",
+        instagramHandle: "twomunch"
+      },
+
+      theme: {
+        primary: "#047857",
+        secondary: "#064e3b",
+        accent: "#facc15",
+        pageBackground: "#f5f7f6",
+        fontFamily: "Poppins",
+        headingFont: "Poppins",
+        fontWeight: 600,
+        headingWeight: 800,
+        borderRadius: "20px",
+        design: "classic"
+      },
+
+      store: {
+        statusBadge: "Open Now",
+        hours: "8am – 10pm",
+        location: "OAU, Ibadan",
+        paymentNote: "Pay: Cash / Transfer",
+        whatsappNumber: "2348012345678",
+        currency: "₦",
+        instagramEnabled: true,
+        stickyButtonText: "Chat & Order on WhatsApp"
+      },
+
+      catalog: {
+        title: "Explore our menu",
+        showCategories: true,
+        categories: ["All", "Meals", "Drinks", "Snacks", "Combos"],
+        showSoldOutProducts: true,
+        products: [
+          { id:"jollof-chicken", name:"Jollof Rice + Chicken", category:"Meals", desc:"Rich and tasty jollof with grilled chicken.", price:1500, available:true, imageUrl:"" },
+          { id:"indomie-special", name:"Indomie Special", category:"Meals", desc:"Indomie with egg and sausage.", price:1200, available:true, imageUrl:"" },
+          { id:"milkshake", name:"Chocolate Milkshake", category:"Drinks", desc:"Creamy and refreshing.", price:800, available:true, imageUrl:"" },
+          { id:"puff-puff", name:"Puff-Puff", category:"Snacks", desc:"Soft, fluffy and freshly made.", price:500, available:false, imageUrl:"" }
+        ]
+      },
+
+      ordering: {
+        askForQuantity: true,
+        maxQuantity: 99,
+        includePriceInMessage: true,
+        greeting: "Hello! I'd like to place an order."
+      }
+    };
+
+    // FRONTEND ENGINE: normally you do not need to edit below this line.
+    const $ = (selector) => document.querySelector(selector);
+    const state = { category: "All", search: "" };
+    const config = SITE_CONFIG;
+
+    function safe(value, fallback) {
+      return value === undefined || value === null || value === "" ? fallback : value;
+    }
+
+    function money(value) {
+      const amount = Number(value);
+      return safe(config.store.currency, "₦") + (Number.isFinite(amount) ? amount.toLocaleString("en-NG") : value);
+    }
+
+    function whatsappUrl(message) {
+      const number = String(config.store.whatsappNumber || "").replace(/\D/g, "");
+      return "https://wa.me/" + number + "?text=" + encodeURIComponent(message);
+    }
+
+    function orderMessage(product, quantity) {
+      let message = safe(config.ordering.greeting, "Hello! I'd like to place an order.") + "\n\n" + product.name;
+      if (config.ordering.includePriceInMessage) message += "\nPrice: " + money(product.price);
+      if (quantity) message += "\nQuantity: " + quantity;
+      message += "\n\nPlease confirm availability. Thank you!";
+      return message;
+    }
+
+    function makeElement(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function applyTheme() {
+      const theme = config.theme;
+      document.documentElement.style.setProperty("--brand-primary", safe(theme.primary, "#047857"));
+      document.documentElement.style.setProperty("--brand-secondary", safe(theme.secondary, "#064e3b"));
+      document.documentElement.style.setProperty("--brand-accent", safe(theme.accent, "#facc15"));
+      document.documentElement.style.setProperty("--page-bg", safe(theme.pageBackground, "#f5f7f6"));
+      document.documentElement.style.setProperty("--card-radius", safe(theme.borderRadius, "20px"));
+      document.documentElement.style.setProperty("--font-body", "'" + safe(theme.fontFamily, "Inter") + "'");
+      document.documentElement.style.setProperty("--font-heading", "'" + safe(theme.headingFont, theme.fontFamily || "Inter") + "'");
+      document.body.style.fontWeight = String(safe(theme.fontWeight, 400));
+      const header = $("#store-header");
+      header.style.background = "linear-gradient(135deg," + safe(theme.secondary, "#064e3b") + "," + safe(theme.primary, "#047857") + ")";
+      const fontNames = ["DM Sans","Inter","Manrope","Playfair Display","Poppins","Roboto","Lora","Nunito Sans"];
+      const weights = "400;500;600;700;800";
+      const families = fontNames.map((name) => "family=" + name.replace(/ /g, "+") + ":wght@" + weights).join("&");
+      const fontLink = document.createElement("link");
+      fontLink.rel = "stylesheet";
+      fontLink.href = "https://fonts.googleapis.com/css2?" + families + "&display=swap";
+      document.head.append(fontLink);
+      $("#brand-name").style.fontWeight = String(safe(theme.headingWeight, 800));
+    }
+
+    function renderHeader() {
+      const brand = config.brand;
+      const store = config.store;
+      document.title = safe(brand.name, "Storefront") + " | Order on WhatsApp";
+      const mark = $("#brand-mark");
+      if (brand.logoUrl) {
+        const logo = document.createElement("img");
+        logo.src = brand.logoUrl;
+        logo.alt = brand.name + " logo";
+        logo.className = "h-full w-full object-cover";
+        logo.addEventListener("error", () => { mark.textContent = safe(brand.initials, brand.name.slice(0,2).toUpperCase()); });
+        mark.replaceChildren(logo);
+      } else {
+        mark.textContent = safe(brand.initials, brand.name.slice(0,2).toUpperCase());
+      }
+      $("#brand-name").textContent = brand.name;
+      $("#tagline").textContent = safe(brand.tagline, "");
+      $("#eyebrow").textContent = safe(brand.eyebrow, "");
+      $("#status-badge").textContent = safe(store.statusBadge, "Welcome");
+      $("#hours").textContent = safe(store.hours, "Contact us");
+      $("#location").textContent = safe(store.location, "Location on request");
+      $("#payment-note").textContent = safe(store.paymentNote, "Ask us about payment");
+      $("#footer-brand").textContent = brand.name;
+      $("#sticky-label").textContent = safe(store.stickyButtonText, "Chat & Order on WhatsApp");
+      const handle = String(brand.instagramHandle || "").replace(/^@/, "");
+      $("#instagram-wrap").classList.toggle("hidden", !store.instagramEnabled || !handle);
+      $("#instagram-link").textContent = handle ? "@" + handle : "Instagram";
+      $("#instagram-link").href = handle ? "https://instagram.com/" + encodeURIComponent(handle) : "#";
+      $("#sticky-order").href = whatsappUrl("Hello " + brand.name + ", I'd like to place an order. Please share your available products.");
+    }
+
+    function categoriesList() {
+      const products = config.catalog.products || [];
+      let categories = Array.isArray(config.catalog.categories) ? config.catalog.categories.slice() : [];
+      if (!categories.length) categories = Array.from(new Set(products.map((item) => item.category).filter(Boolean)));
+      categories = categories.filter((item) => String(item).toLowerCase() !== "all");
+      return ["All"].concat(categories);
+    }
+
+    function renderCategories() {
+      const nav = $("#category-tabs");
+      nav.replaceChildren();
+      nav.classList.toggle("hidden", !config.catalog.showCategories);
+      if (!config.catalog.showCategories) { state.category = "All"; return; }
+      categoriesList().forEach((category) => {
+        const active = state.category === category;
+        const button = makeElement("button", "shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition " + (active ? "text-white" : "bg-slate-100 text-slate-600"), category);
+        button.type = "button";
+        button.setAttribute("aria-pressed", String(active));
+        if (active) button.style.background = config.theme.primary;
+        button.addEventListener("click", () => { state.category = category; renderCategories(); renderProducts(); });
+        nav.append(button);
+      });
+    }
+
+    function productCard(product) {
+      const card = makeElement("article", "store-card overflow-hidden border border-slate-200 bg-white shadow-sm");
+      const imageWrap = makeElement("div", "product-image relative overflow-hidden bg-gradient-to-br from-slate-100 to-slate-200");
+      const fallback = makeElement("div", "absolute inset-0 flex items-center justify-center text-4xl font-black text-slate-400/60", String(product.name || "Item").slice(0,1).toUpperCase());
+      imageWrap.append(fallback);
+      if (product.imageUrl) {
+        const image = document.createElement("img");
+        image.src = product.imageUrl;
+        image.alt = product.name;
+        image.loading = "lazy";
+        image.className = "absolute inset-0 h-full w-full object-cover";
+        image.addEventListener("error", () => image.remove());
+        imageWrap.append(image);
+      }
+      const available = product.available === true;
+      const badge = makeElement("span", "absolute right-2 top-2 rounded-full px-2.5 py-1 text-[10px] font-bold " + (available ? "bg-emerald-600 text-white" : "bg-slate-800/80 text-white"), available ? "Available" : "Sold Out");
+      imageWrap.append(badge);
+      const content = makeElement("div", "p-3");
+      content.append(
+        makeElement("h3", "font-heading min-h-10 text-sm font-bold leading-snug", product.name),
+        makeElement("p", "mt-1 text-lg font-extrabold brand-text", money(product.price)),
+        makeElement("p", "mt-1 min-h-9 text-xs leading-relaxed text-slate-500", product.desc || "")
+      );
+      const controls = makeElement("div", "mt-3");
+      if (available) {
+        let quantity = null;
+        if (config.ordering.askForQuantity) {
+          quantity = document.createElement("input");
+          quantity.type = "number";
+          quantity.min = "1";
+          quantity.max = String(safe(config.ordering.maxQuantity, 99));
+          quantity.value = "1";
+          quantity.inputMode = "numeric";
+          quantity.setAttribute("aria-label", "Quantity for " + product.name);
+          quantity.className = "mb-2 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none";
+        }
+        const order = makeElement("a", "brand-bg flex min-h-10 items-center justify-center rounded-xl px-2 py-2 text-center text-xs font-bold text-white", "Order on WhatsApp");
+        order.href = whatsappUrl(orderMessage(product, 1));
+        order.target = "_blank";
+        order.rel = "noopener";
+        if (quantity) quantity.addEventListener("input", () => {
+          const max = Number(safe(config.ordering.maxQuantity, 99));
+          const qty = Math.max(1, Math.min(max, Number(quantity.value) || 1));
+          order.href = whatsappUrl(orderMessage(product, qty));
+        });
+        if (quantity) controls.append(quantity);
+        controls.append(order);
+      } else {
+        const sold = makeElement("button", "min-h-10 w-full cursor-not-allowed rounded-xl bg-slate-100 px-2 py-2 text-xs font-bold text-slate-400", "Sold Out");
+        sold.disabled = true;
+        controls.append(sold);
+      }
+      content.append(controls);
+      card.append(imageWrap, content);
+      return card;
+    }
+
+    function renderProducts() {
+      const grid = $("#product-grid");
+      grid.replaceChildren();
+      const query = state.search.trim().toLowerCase();
+      const products = (config.catalog.products || []).filter((product) => {
+        const categoryMatch = state.category === "All" || product.category === state.category;
+        const searchMatch = [product.name, product.category, product.desc].join(" ").toLowerCase().includes(query);
+        const availabilityMatch = config.catalog.showSoldOutProducts || product.available === true;
+        return categoryMatch && searchMatch && availabilityMatch;
+      });
+      products.forEach((product) => grid.append(productCard(product)));
+      $("#catalog-title").textContent = safe(config.catalog.title, "Explore our products");
+      $("#result-count").textContent = products.length + " item" + (products.length === 1 ? "" : "s");
+      $("#empty-state").classList.toggle("hidden", products.length !== 0);
+    }
+
+    $("#search").addEventListener("input", (event) => { state.search = event.target.value; renderProducts(); });
+    applyTheme();
+    renderHeader();
+    renderCategories();
+    renderProducts();
+  </script>
+</body>
+</html>
