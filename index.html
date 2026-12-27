@@ -20,6 +20,43 @@
     .brand-bg { background:var(--brand-primary); }
     .brand-text { color:var(--brand-primary); }
     .brand-ring:focus { outline:2px solid var(--brand-primary); outline-offset:2px; }
+
+    /* Screen-recording feedback: briefly mark the exact control that was clicked. */
+    .tap-feedback-ring {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      border: 3px solid var(--brand-primary);
+      box-shadow: 0 0 0 4px rgba(255,255,255,.9), 0 0 0 7px color-mix(in srgb, var(--brand-primary) 35%, transparent);
+      animation: tap-ring-pulse 720ms ease-out forwards;
+    }
+    .tap-feedback-dot {
+      position: fixed;
+      z-index: 10000;
+      width: 22px;
+      height: 22px;
+      margin: -11px 0 0 -11px;
+      border: 3px solid white;
+      border-radius: 9999px;
+      background: var(--brand-primary);
+      box-shadow: 0 1px 8px rgba(0,0,0,.35);
+      pointer-events: none;
+      animation: tap-dot-pulse 620ms ease-out forwards;
+    }
+    @keyframes tap-ring-pulse {
+      0% { opacity: 0; transform: scale(.94); }
+      18% { opacity: 1; transform: scale(1.015); }
+      65% { opacity: 1; }
+      100% { opacity: 0; transform: scale(1.045); }
+    }
+    @keyframes tap-dot-pulse {
+      0% { opacity: 0; transform: scale(.55); }
+      20% { opacity: 1; transform: scale(1.15); }
+      100% { opacity: 0; transform: scale(1.65); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tap-feedback-ring, .tap-feedback-dot { animation-duration: 250ms; }
+    }
   </style>
 </head>
 <body class="min-h-screen text-slate-900 antialiased">
@@ -501,6 +538,36 @@
       state.search = cleaned.toLowerCase();
       renderProducts();
     });
+
+    // Briefly highlight clicked controls so taps are visible in screen recordings.
+    // Delegation also covers product/category buttons created dynamically.
+    document.addEventListener("click", (event) => {
+      const target = event.target instanceof Element
+        ? event.target.closest("a, button, input, select, textarea, [role='button'], [role='tab'], [aria-pressed]")
+        : null;
+      if (!target || target.matches(":disabled, [aria-disabled='true']")) return;
+
+      const rect = target.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const ring = document.createElement("span");
+      ring.className = "tap-feedback-ring";
+      ring.style.left = rect.left + "px";
+      ring.style.top = rect.top + "px";
+      ring.style.width = rect.width + "px";
+      ring.style.height = rect.height + "px";
+      ring.style.borderRadius = getComputedStyle(target).borderRadius || "12px";
+      document.body.append(ring);
+      ring.addEventListener("animationend", () => ring.remove(), { once: true });
+
+      const dot = document.createElement("span");
+      dot.className = "tap-feedback-dot";
+      dot.style.left = event.clientX + "px";
+      dot.style.top = event.clientY + "px";
+      document.body.append(dot);
+      dot.addEventListener("animationend", () => dot.remove(), { once: true });
+    }, true);
+
     applyTheme();
     renderHeader();
     renderCategories();
