@@ -21,76 +21,26 @@
     .brand-text { color:var(--brand-primary); }
     .brand-ring:focus { outline:2px solid var(--brand-primary); outline-offset:2px; }
 
-    /* Screen-recording feedback: briefly mark the exact control that was clicked. */
-    .tap-feedback-ring {
-      position: fixed;
-      z-index: 9999;
-      pointer-events: none;
-      border: 3px solid var(--brand-primary);
-      box-shadow: 0 0 0 4px rgba(255,255,255,.9), 0 0 0 7px color-mix(in srgb, var(--brand-primary) 35%, transparent);
-      animation: tap-ring-pulse 720ms ease-out forwards;
+    /* Minimal interaction feedback: a quick press response, no decorative motion. */
+    #category-tabs button,
+    #sticky-order,
+    .product-card button,
+    .product-card a {
+      transition: transform 120ms ease;
     }
-    .tap-feedback-dot {
-      position: fixed;
-      z-index: 10000;
-      width: 22px;
-      height: 22px;
-      margin: -11px 0 0 -11px;
-      border: 3px solid white;
-      border-radius: 9999px;
-      background: var(--brand-primary);
-      box-shadow: 0 1px 8px rgba(0,0,0,.35);
-      pointer-events: none;
-      animation: tap-dot-pulse 620ms ease-out forwards;
-    }
-    @keyframes tap-ring-pulse {
-      0% { opacity: 0; transform: scale(.94); }
-      18% { opacity: 1; transform: scale(1.015); }
-      65% { opacity: 1; }
-      100% { opacity: 0; transform: scale(1.045); }
-    }
-    @keyframes tap-dot-pulse {
-      0% { opacity: 0; transform: scale(.55); }
-      20% { opacity: 1; transform: scale(1.15); }
-      100% { opacity: 0; transform: scale(1.65); }
-    }
-    /* Subtle storefront motion: welcoming entrance, responsive cards and clear state changes. */
-    @keyframes storefront-hero-in {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes storefront-card-in {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes storefront-grid-refresh {
-      from { opacity: .55; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes storefront-cta-in {
-      from { opacity: 0; transform: translateY(16px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .store-hero-content { animation: storefront-hero-in 620ms cubic-bezier(.2,.75,.25,1) both; }
-    .product-card-enter { animation: storefront-card-in 380ms cubic-bezier(.2,.75,.25,1) both; }
-    #product-grid.grid-refresh { animation: storefront-grid-refresh 240ms ease-out; }
-    #search-wrap { transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease; }
-    #search-wrap:focus-within { background: #fff; border-color: var(--brand-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-primary) 15%, transparent); }
-    #category-tabs button { transition: transform 180ms ease, background-color 180ms ease, color 180ms ease, box-shadow 180ms ease; }
-    #category-tabs button:active { transform: scale(.95); }
-    #category-tabs button[aria-pressed="true"] { box-shadow: 0 3px 10px color-mix(in srgb, var(--brand-primary) 22%, transparent); }
-    #sticky-order { animation: storefront-cta-in 520ms 180ms cubic-bezier(.2,.75,.25,1) both; transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease; }
-    #sticky-order:hover { filter: brightness(1.06); box-shadow: 0 10px 24px color-mix(in srgb, var(--brand-primary) 24%, transparent); }
-    #sticky-order:active { transform: scale(.985); }
-    @media (hover: hover) and (pointer: fine) {
-      .product-card-enter { transition: transform 200ms ease, box-shadow 200ms ease; }
-      .product-card-enter:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(15,23,42,.10); }
+    #category-tabs button:active,
+    #sticky-order:active,
+    .product-card button:active,
+    .product-card a:active {
+      transform: scale(.97);
     }
     @media (prefers-reduced-motion: reduce) {
-      .tap-feedback-ring, .tap-feedback-dot { animation-duration: 250ms; }
-      .store-hero-content, .product-card-enter, #product-grid.grid-refresh, #sticky-order { animation: none !important; }
-      #search-wrap, #category-tabs button, #sticky-order, .product-card-enter { transition: none !important; }
-      #product-grid.grid-refresh, .product-card-enter, #category-tabs button:active, #sticky-order:active { transform: none !important; }
+      #category-tabs button,
+      #sticky-order,
+      .product-card button,
+      .product-card a {
+        transition: none !important;
+      }
     }
   </style>
 </head>
@@ -99,7 +49,7 @@
     <header id="store-header" class="relative isolate overflow-hidden text-white">
       <div id="hero-image" class="absolute inset-0 -z-20 bg-cover bg-center"></div>
       <div class="absolute inset-0 -z-10 bg-gradient-to-r from-black/85 via-black/65 to-black/20"></div>
-      <div class="store-hero-content mx-auto max-w-5xl p-5 pb-4 sm:p-7 lg:p-8">
+      <div class="mx-auto max-w-5xl p-5 pb-4 sm:p-7 lg:p-8">
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0">
             <div id="brand-mark" class="mb-3 flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl bg-white/10 text-lg font-black ring-1 ring-white/20">ST</div>
@@ -405,7 +355,7 @@
     }
 
     function productCard(product) {
-      const card = makeElement("article", "store-card product-card-enter overflow-hidden border border-slate-200 bg-white shadow-sm");
+      const card = makeElement("article", "store-card product-card overflow-hidden border border-slate-200 bg-white shadow-sm");
       const imageWrap = makeElement("div", "product-image relative overflow-hidden bg-gradient-to-br from-slate-100 to-slate-200");
       const fallback = makeElement("div", "absolute inset-0 flex items-center justify-center text-4xl font-black text-slate-400/60", String(product.name || "Item").slice(0,1).toUpperCase());
       imageWrap.append(fallback);
@@ -562,13 +512,8 @@
       });
       products.forEach((product, index) => {
         const card = productCard(product);
-        card.style.animationDelay = Math.min(index * 65, 390) + "ms";
         grid.append(card);
       });
-      // Restart a short grid transition when categories or search results change.
-      grid.classList.remove("grid-refresh");
-      void grid.offsetWidth;
-      grid.classList.add("grid-refresh");
       $("#catalog-title").textContent = safe(config.catalog.title, "Explore our products");
       $("#result-count").textContent = products.length + " item" + (products.length === 1 ? "" : "s");
       $("#empty-state").classList.toggle("hidden", products.length !== 0);
@@ -581,35 +526,6 @@
       state.search = cleaned.toLowerCase();
       renderProducts();
     });
-
-    // Briefly highlight clicked controls so taps are visible in screen recordings.
-    // Delegation also covers product/category buttons created dynamically.
-    document.addEventListener("click", (event) => {
-      const target = event.target instanceof Element
-        ? event.target.closest("a, button, input, select, textarea, [role='button'], [role='tab'], [aria-pressed]")
-        : null;
-      if (!target || target.matches(":disabled, [aria-disabled='true']")) return;
-
-      const rect = target.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-
-      const ring = document.createElement("span");
-      ring.className = "tap-feedback-ring";
-      ring.style.left = rect.left + "px";
-      ring.style.top = rect.top + "px";
-      ring.style.width = rect.width + "px";
-      ring.style.height = rect.height + "px";
-      ring.style.borderRadius = getComputedStyle(target).borderRadius || "12px";
-      document.body.append(ring);
-      ring.addEventListener("animationend", () => ring.remove(), { once: true });
-
-      const dot = document.createElement("span");
-      dot.className = "tap-feedback-dot";
-      dot.style.left = event.clientX + "px";
-      dot.style.top = event.clientY + "px";
-      document.body.append(dot);
-      dot.addEventListener("animationend", () => dot.remove(), { once: true });
-    }, true);
 
     applyTheme();
     renderHeader();
