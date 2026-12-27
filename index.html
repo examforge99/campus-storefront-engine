@@ -13,7 +13,7 @@
     body { background:var(--page-bg); font-family:var(--font-body),sans-serif; }
     .font-heading { font-family:var(--font-heading),sans-serif; }
     .safe-bottom { padding-bottom:max(1rem,env(safe-area-inset-bottom)); }
-    .product-image { aspect-ratio:4/3; }
+    .product-image { aspect-ratio:4/3; touch-action:pan-y; }
     .pill-scroll { scrollbar-width:none; }
     .pill-scroll::-webkit-scrollbar { display:none; }
     .store-card { border-radius:var(--card-radius); }
@@ -113,7 +113,7 @@
           days: [1, 2, 3, 4, 5, 6],
           timezone: "Africa/Lagos"
         },
-        location: "OAU, Ibadan",
+        location: "OAU, Ile-Ife",
         paymentNote: "Pay: Cash / Transfer",
         whatsappNumber: "2348012345678",
         currency: "₦",
@@ -321,14 +321,79 @@
       const imageWrap = makeElement("div", "product-image relative overflow-hidden bg-gradient-to-br from-slate-100 to-slate-200");
       const fallback = makeElement("div", "absolute inset-0 flex items-center justify-center text-4xl font-black text-slate-400/60", String(product.name || "Item").slice(0,1).toUpperCase());
       imageWrap.append(fallback);
-      if (product.imageUrl) {
+
+      const productImages = Array.isArray(product.images)
+        ? product.images.filter((url) => typeof url === "string" && url.trim())
+        : [];
+      if (!productImages.length && product.imageUrl) productImages.push(product.imageUrl);
+
+      let activeImageIndex = 0;
+      let activeImage = null;
+      const showProductImage = (index) => {
+        if (!productImages.length) return;
+        activeImageIndex = (index + productImages.length) % productImages.length;
+        if (activeImage) activeImage.remove();
+
         const image = document.createElement("img");
-        image.src = product.imageUrl;
-        image.alt = product.name;
+        image.src = productImages[activeImageIndex];
+        image.alt = product.name || "Product image";
         image.loading = "lazy";
+        image.decoding = "async";
         image.className = "absolute inset-0 h-full w-full object-cover";
-        image.addEventListener("error", () => image.remove());
+        image.addEventListener("error", () => {
+          image.remove();
+          if (activeImage === image) activeImage = null;
+        }, { once: true });
+        activeImage = image;
         imageWrap.append(image);
+
+        if (galleryCounter) galleryCounter.textContent = (activeImageIndex + 1) + "/" + productImages.length;
+        galleryDots.forEach((dot, dotIndex) => {
+          dot.setAttribute("aria-current", String(dotIndex === activeImageIndex));
+          dot.classList.toggle("bg-white", dotIndex === activeImageIndex);
+          dot.classList.toggle("bg-white/50", dotIndex !== activeImageIndex);
+        });
+      };
+
+      let galleryCounter = null;
+      let galleryDots = [];
+      if (productImages.length) {
+        showProductImage(0);
+      }
+      if (productImages.length > 1) {
+        const previous = makeElement("button", "absolute left-2 top-1/2 z-10 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-sm font-bold text-white", "‹");
+        const next = makeElement("button", "absolute right-2 top-1/2 z-10 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-sm font-bold text-white", "›");
+        previous.type = next.type = "button";
+        previous.setAttribute("aria-label", "Previous image");
+        next.setAttribute("aria-label", "Next image");
+        previous.addEventListener("click", () => showProductImage(activeImageIndex - 1));
+        next.addEventListener("click", () => showProductImage(activeImageIndex + 1));
+
+        const galleryFooter = makeElement("div", "absolute inset-x-0 bottom-2 z-10 flex items-center justify-between px-2");
+        const dotsWrap = makeElement("div", "flex items-center gap-1.5");
+        galleryDots = productImages.map((_, index) => {
+          const dot = makeElement("button", "h-2 w-2 rounded-full " + (index === 0 ? "bg-white" : "bg-white/50"));
+          dot.type = "button";
+          dot.setAttribute("aria-label", "Show image " + (index + 1));
+          dot.setAttribute("aria-current", String(index === 0));
+          dot.addEventListener("click", () => showProductImage(index));
+          dotsWrap.append(dot);
+          return dot;
+        });
+        galleryCounter = makeElement("span", "rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-semibold text-white", "1/" + productImages.length);
+        galleryFooter.append(dotsWrap, galleryCounter);
+        imageWrap.append(previous, next, galleryFooter);
+
+        let touchStartX = null;
+        imageWrap.addEventListener("touchstart", (event) => {
+          touchStartX = event.changedTouches[0].clientX;
+        }, { passive: true });
+        imageWrap.addEventListener("touchend", (event) => {
+          if (touchStartX === null) return;
+          const deltaX = event.changedTouches[0].clientX - touchStartX;
+          touchStartX = null;
+          if (Math.abs(deltaX) > 35) showProductImage(activeImageIndex + (deltaX < 0 ? 1 : -1));
+        }, { passive: true });
       }
       const available = product.available === true;
       const badge = makeElement("span", "absolute right-2 top-2 rounded-full px-2.5 py-1 text-[10px] font-bold " + (available ? "bg-emerald-600 text-white" : "bg-slate-800/80 text-white"), available ? "Available" : "Sold Out");
@@ -346,7 +411,7 @@
           quantity = document.createElement("input");
           quantity.type = "number";
           quantity.min = "1";
-          quantity.max = String(safe(config.ordering.maxQuantity, 99));
+          quantity.max = "99";
           quantity.value = "1";
           quantity.inputMode = "numeric";
           quantity.setAttribute("aria-label", "Quantity for " + product.name);
@@ -356,11 +421,34 @@
         order.href = whatsappUrl(orderMessage(product, 1));
         order.target = "_blank";
         order.rel = "noopener";
-        if (quantity) quantity.addEventListener("input", () => {
-          const max = Number(safe(config.ordering.maxQuantity, 99));
-          const qty = Math.max(1, Math.min(max, Number(quantity.value) || 1));
-          order.href = whatsappUrl(orderMessage(product, qty));
-        });
+        if (quantity) {
+          const updateOrderQuantity = () => {
+            const raw = quantity.value.trim();
+            const parsed = raw === "" ? 1 : Number(raw);
+            const qty = Number.isFinite(parsed)
+              ? Math.max(1, Math.min(99, Math.trunc(parsed)))
+              : 1;
+            order.href = whatsappUrl(orderMessage(product, qty));
+          };
+          quantity.addEventListener("input", () => {
+            const raw = quantity.value.trim();
+            if (raw !== "") {
+              const parsed = Number(raw);
+              if (Number.isFinite(parsed)) {
+                const clamped = Math.max(1, Math.min(99, Math.trunc(parsed)));
+                quantity.value = String(clamped);
+              }
+            }
+            updateOrderQuantity();
+          });
+          quantity.addEventListener("blur", () => {
+            const parsed = Number(quantity.value);
+            quantity.value = Number.isFinite(parsed) && quantity.value.trim() !== ""
+              ? String(Math.max(1, Math.min(99, Math.trunc(parsed))))
+              : "1";
+            updateOrderQuantity();
+          });
+        }
         if (quantity) controls.append(quantity);
         controls.append(order);
       } else {
