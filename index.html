@@ -298,10 +298,21 @@
     }
 
     function categoriesList() {
-      const products = config.catalog.products || [];
+      const products = Array.isArray(config.catalog.products) ? config.catalog.products : [];
       let categories = Array.isArray(config.catalog.categories) ? config.catalog.categories.slice() : [];
       if (!categories.length) categories = Array.from(new Set(products.map((item) => item.category).filter(Boolean)));
-      categories = categories.filter((item) => String(item).toLowerCase() !== "all");
+
+      // A configured category is visible only when at least one product uses it.
+      // This keeps unused template categories out of the customer-facing storefront.
+      const usedCategories = new Set(
+        products
+          .map((product) => String(product.category || "").trim().toLowerCase())
+          .filter(Boolean)
+      );
+      categories = categories.filter((category) => {
+        const normalized = String(category || "").trim().toLowerCase();
+        return normalized && normalized !== "all" && usedCategories.has(normalized);
+      });
       return ["All"].concat(categories);
     }
 
