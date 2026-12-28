@@ -16,7 +16,7 @@ A mobile-first, zero-build white-label storefront for Nigerian campus and local 
 
 ## Configure a client
 
-Open `index.html` and edit only the `SITE_CONFIG` object near the top of the script.
+Open `basic/index.html` and edit only the `SITE_CONFIG` object near the top of the script.
 
 - `brand`: business name, initials, tagline, logo URL, Instagram handle.
 - `theme`: primary/secondary/accent/background colours, fonts, weights, corner radius.
@@ -45,7 +45,7 @@ Set `imageUrl` to an empty string to use the built-in image fallback. Set `avail
 ## Deploy to Vercel
 
 1. Create a separate GitHub repository for each client deployment, or use a separate branch/project workflow that preserves each client's configuration.
-2. Upload the configured `index.html` to the repository root.
+2. Upload the configured `basic/index.html` to the `basic/` directory. The repository root now serves the Campus Storefront marketing homepage.
 3. Import the repository into Vercel.
 4. Use the static-site defaults: no build command and no output directory override needed.
 5. Deploy and test the WhatsApp links on a phone.
@@ -60,7 +60,7 @@ Set `imageUrl` to an empty string to use the built-in image fallback. Set `avail
 
 ## Shared catalogue, Premium storefront and admin
 
-The existing Basic storefront (`/`) remains independent and continues to use its own hardcoded `SITE_CONFIG` in the root `index.html`. The Premium storefront (`/premium/`) has its own catalogue and store configuration in `data/store.json`; Premium admin edits only that Premium data.
+The Basic storefront (`/basic/`) remains independent and continues to use its own hardcoded `SITE_CONFIG` in `basic/index.html`. The repository root (`/`) serves the Campus Storefront marketing homepage. The Premium storefront (`/premium/`) has its own catalogue and store configuration in `data/store.json`; Premium admin edits only that Premium data.
 
 ### Premium routes
 
@@ -90,7 +90,7 @@ The public catalogue endpoint and product preview endpoints read `data/store.jso
 - Add, edit, remove, and share products. Product image uploads accept JPG, PNG, WEBP, and GIF up to 3 MB; uploaded files are committed under `assets/uploads/`.
 - Store and catalogue edits are committed to `data/store.json`. Image uploads are committed as separate files in the repository.
 
-The Basic storefront remains independent. Premium manual availability overrides the automatic opening-hours calculation; set it back to **Automatic from opening hours** to resume schedule-based status.
+The Basic storefront at `/basic/` remains independent. Premium manual availability overrides the automatic opening-hours calculation; set it back to **Automatic from opening hours** to resume schedule-based status.
 
 ### Deployment note
 
