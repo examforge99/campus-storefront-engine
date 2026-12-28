@@ -58,7 +58,7 @@
         "name": "Jollof Rice + Chicken",
         "category": "Meals",
         "desc": "Rich and tasty jollof with grilled chicken.",
-        "price": 1500,
+        "price": 2500,
         "available": true,
         "imageUrl": "./assets/jollofrice+chicken.jpg"
       },
