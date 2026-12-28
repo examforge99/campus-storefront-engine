@@ -1,5 +1,5 @@
 const REPO = process.env.GITHUB_REPOSITORY || "examforge99/campus-storefront-engine";
-const BRANCH = process.env.GITHUB_BRANCH || "main";
+const BRANCH = process.env.GITHUB_BRANCH || process.env.VERCEL_GIT_COMMIT_REF || "main";
 const PATH = "data/store.json";
 async function readStore(){
   const response = await fetch("https://api.github.com/repos/"+REPO+"/contents/"+PATH+"?ref="+encodeURIComponent(BRANCH),{
