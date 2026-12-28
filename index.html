@@ -527,12 +527,24 @@
       renderProducts();
     });
 
-    applyTheme();
-    renderHeader();
-    renderCategories();
-    renderProducts();
-    updateStoreStatus();
-    setInterval(updateStoreStatus, 60000);
+    async function initializeStorefront() {
+      try {
+        const response = await fetch("/api/store", { cache: "no-store" });
+        if (response.ok) {
+          const shared = await response.json();
+          Object.assign(config, shared);
+        }
+      } catch (error) {
+        console.warn("Using the built-in storefront configuration because shared data could not be loaded.", error);
+      }
+      applyTheme();
+      renderHeader();
+      renderCategories();
+      renderProducts();
+      updateStoreStatus();
+      setInterval(updateStoreStatus, 60000);
+    }
+    initializeStorefront();
   </script>
 </body>
 </html>
