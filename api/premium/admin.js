@@ -103,7 +103,7 @@ module.exports = async function handler(req, res) {
   res.setHeader("X-Content-Type-Options", "nosniff");
   const action = String(req.query.action || "");
   try {
-    if (req.method === "POST" && !sameOrigin(req)) {
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method) && !sameOrigin(req)) {
       return res.status(403).json({ error: "Request origin could not be verified" });
     }
     if (action === "login" && req.method === "POST") {
