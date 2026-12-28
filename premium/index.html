@@ -96,7 +96,7 @@
 
       <section class="bottom-band"><div><small>A craving? We've got you.</small><strong>Your next good meal is one message away.</strong></div><a id="bottom-order" href="#menu">Explore dishes ↗</a></section>
     </main>
-    <footer><span class="footer-brand" id="footer-brand">TwoMunch</span><span>Freshly made for good moments.</span><span id="footer-location">OAU, Ile-Ife</span></footer>
+    <footer><span class="footer-brand" id="footer-brand">TwoMunch</span><span id="footer-payment"></span><a id="footer-instagram" href="#" target="_blank" rel="noopener" style="display:none">Instagram ↗</a><span id="footer-location">OAU, Ile-Ife</span></footer>
   </div>
   <dialog class="quantity-dialog" id="quantity-dialog" aria-labelledby="quantity-title">
     <form id="quantity-form" class="quantity-panel">
@@ -141,17 +141,20 @@
       const parts=new Intl.DateTimeFormat("en-GB",{timeZone:h.timezone,weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(now);
       const v=Object.fromEntries(parts.map(x=>[x.type,x.value])),days=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
       const day=days.indexOf(v.weekday),minute=Number(v.hour)*60+Number(v.minute),[oh,om]=h.open.split(":").map(Number),[ch,cm]=h.close.split(":").map(Number),start=oh*60+om,end=ch*60+cm;
-      const open=h.days.includes(day)&&(end>start?minute>=start&&minute<end:minute>=start||minute<end);
+      const scheduleOpen=h.days.includes(day)&&(end>start?minute>=start&&minute<end:minute>=start||minute<end);
+      const override=SITE_CONFIG.store.statusOverride||"automatic";
+      const open=override==="open"?true:override==="closed"?false:scheduleOpen;
       $("#status").textContent=open?"Open now":"Closed";$("#status-dot").style.background=open?"#36a36d":"#d36b5e";
     }
     function categories(){
       const used=[...new Set(SITE_CONFIG.catalog.products.map(p=>p.category).filter(Boolean))];
       const all=["All",...SITE_CONFIG.catalog.categories.filter(c=>used.includes(c))];
+      $("#categories").style.display=SITE_CONFIG.catalog.showCategories===false?"none":"flex";
       $("#categories").replaceChildren();
       all.forEach(c=>{const b=document.createElement("button");b.className="category"+(state.category===c?" active":"");b.type="button";b.textContent=c;b.setAttribute("aria-pressed",String(state.category===c));b.addEventListener("click",()=>{state.category=c;categories();products()});$("#categories").append(b)});
     }
     function products(){
-      const list=SITE_CONFIG.catalog.products.filter(p=>(state.category==="All"||p.category===state.category)&&[p.name,p.category,p.desc].join(" ").toLowerCase().includes(state.search));
+      const list=SITE_CONFIG.catalog.products.filter(p=>(SITE_CONFIG.catalog.showSoldOutProducts!==false||p.available!==false)&&(state.category==="All"||p.category===state.category)&&[p.name,p.category,p.desc].join(" ").toLowerCase().includes(state.search));
       $("#product-grid").replaceChildren();$("#empty").style.display=list.length?"none":"block";
       list.forEach(p=>{
         const card=document.createElement("article");card.className="product";card.id="product-"+p.id;
@@ -186,7 +189,9 @@
       const enquiry=wa("Hello "+SITE_CONFIG.brand.name+"! I have an enquiry about your menu. Please help me with some information. Thank you!");
       $("#hero-order").href=enquiry;
       $("#nav-order").href="#menu";$("#bottom-order").href="#menu";
-      $("#brand-name").textContent=SITE_CONFIG.brand.name;$("#footer-brand").textContent=SITE_CONFIG.brand.name;
+      $("#brand-name").textContent=SITE_CONFIG.brand.name;$("#footer-brand").textContent=SITE_CONFIG.brand.name;document.querySelector(".brand-sub").textContent=SITE_CONFIG.brand.tagline||"Freshly made for you";
+      $("#footer-payment").textContent=SITE_CONFIG.store.paymentNote||"";
+      const instagram=$("#footer-instagram");if(SITE_CONFIG.store.instagramEnabled&&SITE_CONFIG.brand.instagramHandle){instagram.href="https://instagram.com/"+encodeURIComponent(SITE_CONFIG.brand.instagramHandle.replace(/^@/,""));instagram.style.display="inline"}else instagram.style.display="none";
       $("#hero-location").textContent=SITE_CONFIG.store.location||"";$("#footer-location").textContent=SITE_CONFIG.store.location||"";
       $("#hero-image").src=SITE_CONFIG.store.heroImageUrl||"";
       $("#catalog-title").textContent=SITE_CONFIG.catalog.title||"The menu";
