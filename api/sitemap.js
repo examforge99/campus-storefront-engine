@@ -1,5 +1,5 @@
 const REPO=process.env.GITHUB_REPOSITORY||"examforge99/campus-storefront-engine";
-const BRANCH=process.env.GITHUB_BRANCH||"main";
+const BRANCH=process.env.GITHUB_BRANCH||process.env.VERCEL_GIT_COMMIT_REF||"main";
 module.exports=async function handler(req,res){
  try{
   const r=await fetch("https://api.github.com/repos/"+REPO+"/contents/data/store.json?ref="+encodeURIComponent(BRANCH),{headers:{Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"}});
