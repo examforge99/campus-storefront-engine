@@ -60,7 +60,7 @@ Set `imageUrl` to an empty string to use the built-in image fallback. Set `avail
 
 ## Shared catalogue, Premium storefront and admin
 
-Both the existing Basic storefront (`/`) and Premium storefront (`/premium/`) now read the same catalogue from `data/store.json`. The Basic layout is unchanged; only its data loading is routed through the shared endpoint.
+The existing Basic storefront (`/`) remains independent and continues to use its own hardcoded `SITE_CONFIG` in the root `index.html`. The Premium storefront (`/premium/`) has its own catalogue and store configuration in `data/store.json`; Premium admin edits only that Premium data.
 
 ### Premium routes
 
