@@ -1,37 +1,328 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#173b32"><title>Premium Store Admin</title><style>
-:root{font-family:Inter,system-ui,sans-serif;color:#1e2924;background:#f6f5ef}*{box-sizing:border-box}body{margin:0}.wrap{max-width:960px;margin:auto;padding:30px 18px 60px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px}.brand{font-family:Georgia,serif;font-size:25px;color:#173b32}.brand small{display:block;font:700 9px Inter,sans-serif;letter-spacing:2px;color:#8b938a;text-transform:uppercase;margin-top:4px}.pill{background:#e7eee7;color:#173b32;padding:7px 11px;border-radius:99px;font-size:11px;font-weight:700}.panel{background:#fffefa;border:1px solid #e8e6dd;border-radius:20px;padding:24px;margin-bottom:18px;box-shadow:0 12px 35px #1e292408}.login{max-width:420px;margin:10vh auto}.h{font:600 27px Georgia,serif;margin:0 0 6px}.muted{color:#778078;font-size:12px;line-height:1.6}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:11px;font-weight:700;color:#536057}input,textarea,select{width:100%;border:1px solid #dddcd3;background:#fff;border-radius:10px;padding:11px 12px;font:13px Inter,system-ui;color:#1e2924;outline:none}input:focus,textarea:focus,select:focus{border-color:#648875;box-shadow:0 0 0 3px #173b3212}textarea{min-height:70px;resize:vertical}.btn{border:0;border-radius:999px;background:#173b32;color:white;padding:12px 17px;font-size:12px;font-weight:700;cursor:pointer}.btn.secondary{background:#edf1eb;color:#173b32}.btn.danger{background:#f8e9e6;color:#9b3d30}.btn:disabled{opacity:.5;cursor:wait}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}.product{border:1px solid #e8e6dd;border-radius:15px;padding:15px;margin-top:11px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}.product strong{font:600 17px Georgia,serif}.product p{font-size:11px;color:#778078;margin:5px 0}.product .tools{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.status{font-size:12px;color:#52665a;margin-top:12px;min-height:18px}.hidden{display:none!important}.section-head{display:flex;align-items:center;justify-content:space-between;gap:15px}.hint{font-size:11px;color:#899087;margin-top:10px}@media(max-width:620px){.wrap{padding:18px 12px 40px}.panel{padding:17px}.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.product{grid-template-columns:1fr}.product .tools{justify-content:flex-start}.top{align-items:flex-start}}
-</style></head><body><main class="wrap">
-<header class="top"><div class="brand">Store control<small>Premium administration</small></div><span class="pill">PREMIUM</span></header>
-<section id="login-panel" class="panel login"><h1 class="h">Welcome back</h1><p class="muted">Sign in to manage your storefront catalogue and product links.</p><form id="login-form"><div class="field"><label for="password">Admin password</label><input id="password" type="password" autocomplete="current-password" required></div><div class="actions"><button class="btn" type="submit">Sign in</button></div></form><p class="status" id="login-status" role="status"></p></section>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#173b32">
+<title>Premium Store Admin</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;color:#1e2924;background:#f4f5f0;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}
+.wrap{max-width:1120px;margin:auto;padding:28px 20px 64px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
+.brand{font:700 25px Georgia,serif;color:#173b32}.brand small{display:block;font:700 9px Inter,system-ui;letter-spacing:2px;color:#89938b;text-transform:uppercase;margin-top:5px}
+.pill{background:#e5eee7;color:#173b32;padding:7px 11px;border-radius:99px;font-size:10px;font-weight:800;letter-spacing:.7px}
+.panel{background:#fffefa;border:1px solid #e7e8df;border-radius:20px;padding:23px;margin-bottom:17px;box-shadow:0 12px 35px #1e292407}
+.login{max-width:420px;margin:10vh auto}.h{font:600 26px Georgia,serif;margin:0 0 6px;color:#1e2924}
+.muted{color:#778078;font-size:12px;line-height:1.65;margin:5px 0 0}.eyebrow{font-size:9px;letter-spacing:1.8px;text-transform:uppercase;color:#9a7131;font-weight:800;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:7px;min-width:0}.field.full{grid-column:1/-1}
+label{font-size:11px;font-weight:750;color:#536057}
+input,textarea,select{width:100%;border:1px solid #ddd
+cd3;background:#fff;border-radius:10px;padding:11px 12px;font-size:13px;color:#1e2924;outline:none}
+input:focus,textarea:focus,select:focus{border-color:#648875;box-shadow:0 0 0 3px #173b3212}
+textarea{min-height:76px;resize:vertical}
+.btn{border:0;border-radius:999px;background:#173b32;color:#fff;padding:11px 16px;font-size:11px;font-weight:800;cursor:pointer;transition:transform .15s,opacity .15s}
+.btn:hover{transform:translateY(-1px)}.btn.secondary{background:#edf1eb;color:#173b32}.btn.danger{background:#f8e9e6;color:#9b3d30}.btn:disabled{opacity:.5;cursor:wait;transform:none}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.status{font-size:12px;color:#52665a;margin:12px 0 0;min-height:17px}.status.error{color:#a33f34}
+.hidden{display:none!important}.section-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:17px}
+.section-head .h{margin:0}.section-head .muted{max-width:600px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:17px}
+.stat{background:#fffefa;border:1px solid #e7e8df;border-radius:16px;padding:16px}
+.stat span{display:block;font-size:10px;color:#788178;font-weight:700}.stat strong{display:block;font:600 27px Georgia,serif;color:#173b32;margin-top:6px}
+.product{border:1px solid #e8e6dd;border-radius:15px;padding:12px;margin-top:10px;display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:13px;align-items:center}
+.product-thumb{width:62px;height:62px;border-radius:11px;object-fit:cover;background:#eef0e9}
+.product strong{font:600 16px Georgia,serif}.product p{font-size:10px;color:#778078;margin:5px 0 0;line-height:1.5}
+.product .tools{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.chip{display:inline-flex;align-items:center;padding:4px 8px;border-radius:99px;background:#edf1eb;color:#46604f;font-size:9px;font-weight:800;margin-top:6px}
+.chip.off{background:#f8e9e6;color:#9b3d30}
+.day-list{display:flex;flex-wrap:wrap;gap:8px}.day{display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid #e4e6dc;border-radius:10px;font-size:10px;color:#59645b}.day input{width:auto;margin:0;accent-color:#173b32}
+.category-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.category-item{display:flex;align-items:center;gap:8px;padding:7px 9px 7px 12px;border:1px solid #e4e6dc;border-radius:999px;font-size:11px;font-weight:700}
+.category-item button{border:0;background:transparent;color:#7d877d;cursor:pointer;font-weight:800;padding:2px 4px}
+.upload-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.preview{width:76px;height:76px;object-fit:cover;border-radius:12px;background:#eef0e9;border:1px solid #e5e7df}
+.hint{font-size:10px;color:#899087;line-height:1.6;margin-top:7px}.divider{height:1px;background:#ecece5;margin:19px 0}
+@media(max-width:720px){.wrap{padding:18px 12px 42px}.panel{padding:17px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.product{grid-template-columns:52px minmax(0,1fr)}.product-thumb{width:52px;height:52px}.product .tools{grid-column:1/-1;justify-content:flex-start}.section-head{align-items:flex-start;flex-direction:column}.section-head>.btn{align-self:flex-start}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.top{align-items:flex-start}.stat{padding:13px}.stat strong{font-size:24px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top">
+  <div class="brand">Store control<small>Premium administration</small></div>
+  <span class="pill">PREMIUM WORKSPACE</span>
+</header>
+
+<section id="login-panel" class="panel login">
+  <div class="eyebrow">Private workspace</div>
+  <h1 class="h">Welcome back</h1>
+  <p class="muted">Sign in to manage the Premium storefront, catalogue and product links.</p>
+  <form id="login-form">
+    <div class="field" style="margin-top:20px"><label for="password">Admin password</label><input id="password" type="password" autocomplete="current-password" required></div>
+    <div class="actions"><button class="btn" id="login-button" type="submit">Sign in</button></div>
+  </form>
+  <p class="status" id="login-status" role="status"></p>
+</section>
+
 <div id="dashboard" class="hidden">
-<section class="panel"><div class="section-head"><div><h1 class="h">Store details</h1><p class="muted">These settings are shared by Basic and Premium.</p></div><button class="btn secondary" id="logout">Sign out</button></div><div class="grid">
-<div class="field"><label for="store-name">Business name</label><input id="store-name"></div><div class="field"><label for="whatsapp">WhatsApp number (country code)</label><input id="whatsapp" inputmode="numeric" placeholder="2348012345678"></div>
-<div class="field"><label for="location">Location</label><input id="location"></div><div class="field"><label for="hero">Hero image URL</label><input id="hero" type="url"></div>
-<div class="field"><label for="logo">Logo image URL</label><input id="logo" type="text"></div><div class="field"><label for="currency">Currency symbol</label><input id="currency"></div>
-</div><div class="actions"><button class="btn" id="save-store">Save store details</button></div><p class="status" id="store-status" role="status"></p></section>
-<section class="panel"><div class="section-head"><div><h2 class="h">Products</h2><p class="muted">Add products, update descriptions and prices, or create share links.</p></div><button class="btn" id="add-product">+ Add product</button></div><div id="products"></div><p class="status" id="product-status" role="status"></p></section>
-<section class="panel hidden" id="editor"><h2 class="h" id="editor-title">Add product</h2><div class="grid">
-<div class="field"><label for="p-name">Product name</label><input id="p-name" required></div><div class="field"><label for="p-id">Product ID (URL slug)</label><input id="p-id" placeholder="e.g. jollof-chicken"></div>
-<div class="field"><label for="p-category">Category</label><input id="p-category" list="category-options"><datalist id="category-options"></datalist></div><div class="field"><label for="p-price">Price</label><input id="p-price" type="number" min="0" step="1"></div>
-<div class="field full"><label for="p-desc">Description (also used in social previews)</label><textarea id="p-desc"></textarea></div><div class="field full"><label for="p-image">Product image URL</label><input id="p-image" type="text" placeholder="../assets/ or https://..."></div>
-<div class="field"><label for="p-available">Availability</label><select id="p-available"><option value="true">Available</option><option value="false">Sold out</option></select></div>
-</div><div class="actions"><button class="btn" id="save-product">Save product</button><button class="btn secondary" id="cancel-edit">Cancel</button></div><p class="status" id="editor-status"></p></section>
-</div></main>
+  <div class="stats">
+    <div class="stat"><span>Total products</span><strong id="stat-products">0</strong></div>
+    <div class="stat"><span>Available now</span><strong id="stat-available">0</strong></div>
+    <div class="stat"><span>Categories in use</span><strong id="stat-categories">0</strong></div>
+    <div class="stat"><span>Store status</span><strong id="stat-status">Auto</strong></div>
+  </div>
+
+  <section class="panel">
+    <div class="section-head">
+      <div><div class="eyebrow">Store profile</div><h1 class="h">Store settings</h1><p class="muted">These controls apply to the Premium storefront only. The Basic storefront remains independent.</p></div>
+      <button class="btn secondary" id="logout" type="button">Sign out</button>
+    </div>
+    <div class="grid">
+      <div class="field"><label for="store-name">Business name</label><input id="store-name" required></div>
+      <div class="field"><label for="tagline">Tagline</label><input id="tagline"></div>
+      <div class="field"><label for="whatsapp">WhatsApp number (country code, digits only)</label><input id="whatsapp" inputmode="numeric" placeholder="2348012345678"></div>
+      <div class="field"><label for="location">Location</label><input id="location"></div>
+      <div class="field"><label for="currency">Currency symbol</label><input id="currency" maxlength="5"></div>
+      <div class="field"><label for="payment-note">Payment note</label><input id="payment-note" placeholder="Cash / Transfer"></div>
+      <div class="field"><label for="hero">Hero image URL</label><input id="hero" type="url" placeholder="https://..."></div>
+      <div class="field"><label for="logo">Logo image URL</label><input id="logo" type="text" placeholder="./assets/... or https://..."></div>
+      <div class="field"><label for="instagram">Instagram handle</label><input id="instagram" placeholder="yourbrand"></div>
+      <div class="field"><label for="catalog-title">Catalogue heading</label><input id="catalog-title" placeholder="Explore our menu"></div>
+      <div class="field"><label for="status-override">Store availability</label><select id="status-override"><option value="automatic">Automatic from opening hours</option><option value="open">Manually show as open</option><option value="closed">Manually show as closed</option></select></div>
+      <div class="field"><label for="timezone">Opening-hours timezone</label><input id="timezone" placeholder="Africa/Lagos"></div>
+      <div class="field"><label for="open-time">Opening time</label><input id="open-time" type="time"></div>
+      <div class="field"><label for="close-time">Closing time</label><input id="close-time" type="time"></div>
+      <div class="field full"><label>Days open</label><div class="day-list" id="opening-days"></div></div>
+      <div class="field"><label class="day"><input id="instagram-enabled" type="checkbox"> Show Instagram option when configured</label></div>
+      <div class="field"><label class="day"><input id="show-sold-out" type="checkbox"> Show sold-out products in the catalogue</label></div>
+      <div class="field"><label class="day"><input id="show-categories" type="checkbox"> Show category navigation</label></div>
+    </div>
+    <div class="actions"><button class="btn" id="save-store" type="button">Save store settings</button></div>
+    <p class="status" id="store-status" role="status"></p>
+  </section>
+
+  <section class="panel">
+    <div class="section-head">
+      <div><div class="eyebrow">Catalogue structure</div><h2 class="h">Categories</h2><p class="muted">Create categories for products. Categories without products won't appear on the customer storefront.</p></div>
+    </div>
+    <div class="grid">
+      <div class="field"><label for="new-category">New category name</label><input id="new-category" placeholder="e.g. Breakfast"></div>
+    </div>
+    <div class="actions"><button class="btn" id="add-category" type="button">Add category</button></div>
+    <div class="category-list" id="category-list"></div>
+    <p class="status" id="category-status" role="status"></p>
+  </section>
+
+  <section class="panel">
+    <div class="section-head">
+      <div><div class="eyebrow">Your catalogue</div><h2 class="h">Products</h2><p class="muted">Manage product details, availability, images and share links.</p></div>
+      <button class="btn" id="add-product" type="button">+ Add product</button>
+    </div>
+    <div id="products"></div>
+    <p class="status" id="product-status" role="status"></p>
+  </section>
+
+  <section class="panel hidden" id="editor">
+    <div class="eyebrow">Catalogue editor</div><h2 class="h" id="editor-title">Add product</h2>
+    <div class="grid" style="margin-top:18px">
+      <div class="field"><label for="p-name">Product name</label><input id="p-name" required></div>
+      <div class="field"><label for="p-id">Product ID (share URL slug)</label><input id="p-id" placeholder="e.g. jollof-chicken"></div>
+      <div class="field"><label for="p-category">Category</label><select id="p-category"></select></div>
+      <div class="field"><label for="p-price">Price</label><input id="p-price" type="number" min="0" step="1" inputmode="numeric"></div>
+      <div class="field full"><label for="p-desc">Description</label><textarea id="p-desc"></textarea></div>
+      <div class="field full">
+        <label for="p-image">Product image</label>
+        <div class="upload-row"><img id="image-preview" class="preview" alt="Product image preview"><div style="flex:1;min-width:190px"><input id="image-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><p class="hint">Upload JPG, PNG, WEBP or GIF, maximum 3 MB. The image is saved in this repository. You can also paste an image URL below.</p></div></div>
+        <input id="p-image" type="text" placeholder="./assets/uploads/... or https://..." style="margin-top:9px">
+        <p class="status" id="upload-status" role="status"></p>
+      </div>
+      <div class="field"><label for="p-available">Availability</label><select id="p-available"><option value="true">Available</option><option value="false">Sold out</option></select></div>
+    </div>
+    <div class="actions"><button class="btn" id="save-product" type="button">Save product</button><button class="btn secondary" id="cancel-edit" type="button">Cancel</button></div>
+    <p class="status" id="editor-status" role="status"></p>
+  </section>
+</div>
+</main>
+
 <script>
-const $=s=>document.querySelector(s);let store=null,editingId=null;
-async function api(action,options={}){const r=await fetch("/api/premium/admin?action="+action,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})},credentials:"same-origin"});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||"Request failed");return data}
+const $=s=>document.querySelector(s);
+const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+let store=null,editingId=null,uploading=false;
+async function api(action,options={}){
+  const r=await fetch("/api/premium/admin?action="+action,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})},credentials:"same-origin"});
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(data.error||"Request failed");
+  return data;
+}
 function slug(s){return String(s||"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
-function showDashboard(){ $("#login-panel").classList.add("hidden");$("#dashboard").classList.remove("hidden");render()}
-function status(id,msg){$(id).textContent=msg}
-async function load(){store=await api("store");$("#store-name").value=store.brand.name||"";$("#whatsapp").value=store.store.whatsappNumber||"";$("#location").value=store.store.location||"";$("#hero").value=store.store.heroImageUrl||"";$("#logo").value=store.brand.logoUrl||"";$("#currency").value=store.store.currency||"₦";render()}
-async function save(){const b=$("#save-store");b.disabled=true;try{store.brand.name=$("#store-name").value.trim();store.store.whatsappNumber=$("#whatsapp").value.replace(/\D/g,"");store.store.location=$("#location").value.trim();store.store.heroImageUrl=$("#hero").value.trim();store.brand.logoUrl=$("#logo").value.trim();store.store.currency=$("#currency").value.trim()||"₦";await api("store",{method:"PUT",body:JSON.stringify(store)});status("#store-status","Saved. Both storefronts now use the updated details.")}catch(e){status("#store-status",e.message)}finally{b.disabled=false}}
-function render(){const root=$("#products");root.replaceChildren();store.catalog.products.forEach(p=>{const card=document.createElement("div");card.className="product";const info=document.createElement("div");const title=document.createElement("strong");title.textContent=p.name;const meta=document.createElement("p");meta.textContent=p.category+" · "+(store.store.currency||"₦")+Number(p.price).toLocaleString("en-NG")+" · "+(p.available?"Available":"Sold out");info.append(title,meta);const tools=document.createElement("div");tools.className="tools";const share=document.createElement("button");share.className="btn secondary";share.textContent="Copy link";share.onclick=async()=>{const url=location.origin+"/premium/product/"+p.id;try{await navigator.clipboard.writeText(url);status("#product-status","Copied: "+url)}catch{status("#product-status",url)}};const edit=document.createElement("button");edit.className="btn secondary";edit.textContent="Edit";edit.onclick=()=>openEditor(p);const del=document.createElement("button");del.className="btn danger";del.textContent="Delete";del.onclick=()=>{if(confirm("Delete "+p.name+"?")){store.catalog.products=store.catalog.products.filter(x=>x.id!==p.id);saveCatalogue()}};tools.append(share,edit,del);card.append(info,tools);root.append(card)});const opts=$("#category-options");opts.replaceChildren();store.catalog.categories.forEach(c=>{const o=document.createElement("option");o.value=c;opts.append(o)})}
-function openEditor(p){editingId=p?p.id:null;$("#editor-title").textContent=p?"Edit product":"Add product";$("#p-name").value=p?.name||"";$("#p-id").value=p?.id||"";$("#p-category").value=p?.category||"";$("#p-price").value=p?.price??"";$("#p-desc").value=p?.desc||"";$("#p-image").value=p?.imageUrl||"";$("#p-available").value=String(p?.available!==false);$("#editor").classList.remove("hidden");$("#editor").scrollIntoView({behavior:"smooth",block:"start"})}
-async function saveCatalogue(){try{await api("store",{method:"PUT",body:JSON.stringify(store)});render();status("#product-status","Catalogue saved successfully.")}catch(e){status("#product-status",e.message)}}
-$("#login-form").addEventListener("submit",async e=>{e.preventDefault();try{await api("login",{method:"POST",body:JSON.stringify({password:$("#password").value})});$("#password").value="";await load();showDashboard()}catch(err){status("#login-status",err.message)}});
-$("#logout").onclick=async()=>{try{await api("logout",{method:"POST",body:"{}"})}catch{}$("#dashboard").classList.add("hidden");$("#login-panel").classList.remove("hidden")};
-$("#save-store").onclick=save;$("#add-product").onclick=()=>openEditor(null);$("#cancel-edit").onclick=()=>$("#editor").classList.add("hidden");
-$("#save-product").onclick=async()=>{const name=$("#p-name").value.trim(),id=slug($("#p-id").value||name),category=$("#p-category").value.trim();if(!name||!id||!category){status("#editor-status","Name, ID and category are required.");return}const product={id,name,category,desc:$("#p-desc").value.trim(),price:Number($("#p-price").value||0),available:$("#p-available").value==="true",imageUrl:$("#p-image").value.trim()};if(editingId&&editingId!==id&&store.catalog.products.some(p=>p.id===id)){status("#editor-status","That product ID already exists.");return}if(store.catalog.products.some(p=>p.id===id)&&editingId!==id){status("#editor-status","That product ID already exists.");return}if(editingId){const i=store.catalog.products.findIndex(p=>p.id===editingId);if(i>=0)store.catalog.products[i]=product}else store.catalog.products.push(product);if(!store.catalog.categories.includes(category))store.catalog.categories.push(category);await saveCatalogue();$("#editor").classList.add("hidden")};
+function status(id,msg,error=false){const el=$(id);el.textContent=msg;el.classList.toggle("error",error)}
+function defaults(){
+  store.brand=store.brand||{};store.store=store.store||{};store.catalog=store.catalog||{};store.catalog.products=Array.isArray(store.catalog.products)?store.catalog.products:[];store.catalog.categories=Array.isArray(store.catalog.categories)?store.catalog.categories:[];
+  store.store.openingHours=store.store.openingHours||{open:"08:00",close:"22:00",days:[1,2,3,4,5,6],timezone:"Africa/Lagos"};
+  if(!store.store.statusOverride)store.store.statusOverride="automatic";
+  if(!store.catalog.title)store.catalog.title="Explore our menu";
+}
+function activeCategories(){return [...new Set(store.catalog.products.map(p=>p.category).filter(Boolean))]}
+function showDashboard(){$("#login-panel").classList.add("hidden");$("#dashboard").classList.remove("hidden");renderAll()}
+function fillDays(){
+  const root=$("#opening-days");root.replaceChildren();
+  DAYS.forEach((name,index)=>{const label=document.createElement("label");label.className="day";const input=document.createElement("input");input.type="checkbox";input.value=String(index);input.checked=store.store.openingHours.days.includes(index);label.append(input,document.createTextNode(name));root.append(label)});
+}
+function loadFields(){
+  const h=store.store.openingHours;
+  $("#store-name").value=store.brand.name||"";$("#tagline").value=store.brand.tagline||"";
+  $("#whatsapp").value=store.store.whatsappNumber||"";$("#location").value=store.store.location||"";
+  $("#currency").value=store.store.currency||"₦";$("#payment-note").value=store.store.paymentNote||"";
+  $("#hero").value=store.store.heroImageUrl||"";$("#logo").value=store.brand.logoUrl||"";
+  $("#instagram").value=store.brand.instagramHandle||"";$("#catalog-title").value=store.catalog.title||"Explore our menu";
+  $("#status-override").value=store.store.statusOverride||"automatic";$("#timezone").value=h.timezone||"Africa/Lagos";
+  $("#open-time").value=h.open||"08:00";$("#close-time").value=h.close||"22:00";
+  $("#instagram-enabled").checked=store.store.instagramEnabled!==false;
+  $("#show-sold-out").checked=store.catalog.showSoldOutProducts!==false;
+  $("#show-categories").checked=store.catalog.showCategories!==false;
+  fillDays();
+}
+async function load(){store=await api("store");defaults();loadFields();renderAll()}
+function collectSettings(){
+  const number=$("#whatsapp").value.replace(/\D/g,"");
+  if(!/^\d{8,15}$/.test(number))throw new Error("Enter a valid WhatsApp number with country code.");
+  const open=$("#open-time").value,close=$("#close-time").value;
+  if(!open||!close)throw new Error("Set both opening and closing times.");
+  const timezone=$("#timezone").value.trim()||"Africa/Lagos";
+  try{new Intl.DateTimeFormat("en",{timeZone:timezone})}catch{throw new Error("Enter a valid timezone, e.g. Africa/Lagos.")}
+  store.brand.name=$("#store-name").value.trim();if(!store.brand.name)throw new Error("Business name is required.");
+  store.brand.tagline=$("#tagline").value.trim();store.brand.logoUrl=$("#logo").value.trim();store.brand.instagramHandle=$("#instagram").value.trim().replace(/^@/,"");
+  store.store.whatsappNumber=number;store.store.location=$("#location").value.trim();store.store.currency=$("#currency").value.trim()||"₦";
+  store.store.paymentNote=$("#payment-note").value.trim();store.store.heroImageUrl=$("#hero").value.trim();
+  store.store.statusOverride=$("#status-override").value;store.store.instagramEnabled=$("#instagram-enabled").checked;
+  store.store.openingHours={open,close,timezone,days:[...$("#opening-days").querySelectorAll("input:checked")].map(x=>Number(x.value))};
+  store.catalog.title=$("#catalog-title").value.trim()||"Explore our menu";
+  store.catalog.showSoldOutProducts=$("#show-sold-out").checked;store.catalog.showCategories=$("#show-categories").checked;
+}
+async function saveStore(){
+  const button=$("#save-store");button.disabled=true;
+  try{collectSettings();await api("store",{method:"PUT",body:JSON.stringify(store)});status("#store-status","Premium store settings saved.");renderStats()}
+  catch(e){status("#store-status",e.message,true)}
+  finally{button.disabled=false}
+}
+function renderStats(){
+  const products=store.catalog.products,used=activeCategories();
+  $("#stat-products").textContent=products.length;
+  $("#stat-available").textContent=products.filter(p=>p.available!==false).length;
+  $("#stat-categories").textContent=used.length;
+  $("#stat-status").textContent=store.store.statusOverride==="automatic"?"Auto":store.store.statusOverride==="open"?"Open":"Closed";
+}
+function renderProducts(){
+  const root=$("#products");root.replaceChildren();
+  if(!store.catalog.products.length){const p=document.createElement("p");p.className="muted";p.textContent="No products yet. Add your first product to populate the storefront.";root.append(p)}
+  store.catalog.products.forEach(p=>{
+    const card=document.createElement("div");card.className="product";
+    const img=document.createElement("img");img.className="product-thumb";img.alt="";img.src=p.imageUrl||"";img.onerror=()=>{img.removeAttribute("src")};
+    const info=document.createElement("div");const title=document.createElement("strong");title.textContent=p.name;
+    const meta=document.createElement("p");meta.textContent=p.category+" · "+(store.store.currency||"₦")+Number(p.price).toLocaleString("en-NG");
+    const chip=document.createElement("span");chip.className="chip"+(p.available===false?" off":"");chip.textContent=p.available===false?"Sold out":"Available";
+    info.append(title,meta,chip);
+    const tools=document.createElement("div");tools.className="tools";
+    const share=document.createElement("button");share.className="btn secondary";share.type="button";share.textContent="Copy link";share.onclick=async()=>{const url=location.origin+"/premium/product/"+p.id;try{await navigator.clipboard.writeText(url);status("#product-status","Product link copied.")}catch{status("#product-status",url)}};
+    const edit=document.createElement("button");edit.className="btn secondary";edit.type="button";edit.textContent="Edit";edit.onclick=()=>openEditor(p);
+    const del=document.createElement("button");del.className="btn danger";del.type="button";del.textContent="Delete";del.onclick=async()=>{if(!confirm("Delete "+p.name+" from the Premium catalogue?"))return;const previous=store.catalog.products;store.catalog.products=previous.filter(x=>x.id!==p.id);if(await saveCatalogue())status("#product-status","Product deleted.");else store.catalog.products=previous;};
+    tools.append(share,edit,del);card.append(img,info,tools);root.append(card);
+  });
+}
+function renderCategories(){
+  const root=$("#category-list");root.replaceChildren();
+  const categories=store.catalog.categories.filter(c=>c!=="All");
+  if(!categories.length){const p=document.createElement("p");p.className="muted";p.textContent="No categories created yet.";root.append(p)}
+  categories.forEach(category=>{
+    const item=document.createElement("div");item.className="category-item";const name=document.createElement("span");name.textContent=category;
+    const rename=document.createElement("button");rename.type="button";rename.textContent="Rename";rename.setAttribute("aria-label","Rename "+category);rename.onclick=async()=>{
+      const next=prompt("New name for "+category,category);if(next===null)return;const clean=next.trim();
+      if(!clean||clean.toLowerCase()==="all"){status("#category-status","Choose a non-empty category name other than All.",true);return}
+      if(store.catalog.categories.some(c=>c.toLowerCase()===clean.toLowerCase()&&c!==category)){status("#category-status","That category already exists.",true);return}
+      store.catalog.categories=store.catalog.categories.map(c=>c===category?clean:c);
+      store.catalog.products.forEach(p=>{if(p.category===category)p.category=clean});
+      if(await saveCatalogue())status("#category-status","Category renamed and linked products updated.");
+    };
+    const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","Delete "+category);remove.onclick=async()=>{
+      const used=store.catalog.products.some(p=>p.category===category);
+      if(used){status("#category-status","This category still has products. Move or delete those products before removing it.",true);return}
+      store.catalog.categories=store.catalog.categories.filter(c=>c!==category);
+      if(await saveCatalogue())status("#category-status","Category removed.");
+    };
+    item.append(name,rename,remove);root.append(item);
+  });
+}
+function renderEditorCategories(selected){
+  const select=$("#p-category");select.replaceChildren();
+  store.catalog.categories.filter(c=>c!=="All").forEach(c=>{const option=document.createElement("option");option.value=c;option.textContent=c;select.append(option)});
+  if(selected&&!store.catalog.categories.includes(selected)){const option=document.createElement("option");option.value=selected;option.textContent=selected;select.append(option)}
+  if(selected)select.value=selected;
+}
+function renderAll(){renderStats();renderProducts();renderCategories();renderEditorCategories($("#p-category").value)}
+function openEditor(p){
+  editingId=p?p.id:null;$("#editor-title").textContent=p?"Edit product":"Add product";
+  $("#p-name").value=p?.name||"";$("#p-id").value=p?.id||"";$("#p-price").value=p?.price??"";
+  $("#p-desc").value=p?.desc||"";$("#p-image").value=p?.imageUrl||"";
+  $("#p-available").value=String(p?.available!==false);$("#image-file").value="";
+  $("#image-preview").src=p?.imageUrl||"";renderEditorCategories(p?.category||store.catalog.categories.find(c=>c!=="All")||"");
+  $("#upload-status").textContent="";$("#editor-status").textContent="";
+  $("#editor").classList.remove("hidden");$("#editor").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function saveCatalogue(){
+  try{await api("store",{method:"PUT",body:JSON.stringify(store)});renderAll();return true}
+  catch(e){status("#product-status",e.message,true);return false}
+}
+function fileToBase64(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]||"");reader.onerror=()=>reject(new Error("Could not read the selected image."));reader.readAsDataURL(file)})}
+async function uploadImage(){
+  const file=$("#image-file").files[0];if(!file)return;
+  if(file.size>3*1024*1024){status("#upload-status","Image must be 3 MB or smaller.",true);return}
+  if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)){status("#upload-status","Choose a JPG, PNG, WEBP or GIF image.",true);return}
+  uploading=true;$("#save-product").disabled=true;status("#upload-status","Uploading image…");
+  try{
+    const data=await fileToBase64(file);
+    const result=await api("upload",{method:"POST",body:JSON.stringify({fileName:file.name,mimeType:file.type,data})});
+    $("#p-image").value=result.imageUrl;$("#image-preview").src=result.imageUrl;
+    status("#upload-status","Image uploaded to "+result.path);
+  }catch(e){status("#upload-status",e.message,true)}
+  finally{uploading=false;$("#save-product").disabled=false}
+}
+async function saveProduct(){
+  if(uploading)return;
+  const name=$("#p-name").value.trim(),id=slug($("#p-id").value||name),category=$("#p-category").value.trim(),price=Number($("#p-price").value);
+  if(!name||!id||!category){status("#editor-status","Name, product ID and category are required.",true);return}
+  if(!Number.isFinite(price)||price<0){status("#editor-status","Enter a valid price.",true);return}
+  if(store.catalog.products.some(p=>p.id===id&&p.id!==editingId)){status("#editor-status","That product ID already exists.",true);return}
+  const product={id,name,category,desc:$("#p-desc").value.trim(),price,available:$("#p-available").value==="true",imageUrl:$("#p-image").value.trim()};
+  const previous=store.catalog.products;
+  if(editingId){const index=store.catalog.products.findIndex(p=>p.id===editingId);if(index>=0)store.catalog.products[index]=product}
+  else store.catalog.products.push(product);
+  if(!store.catalog.categories.includes(category))store.catalog.categories.push(category);
+  $("#save-product").disabled=true;
+  const ok=await saveCatalogue();$("#save-product").disabled=false;
+  if(ok){$("#editor").classList.add("hidden");status("#product-status","Product saved successfully.");}
+  else store.catalog.products=previous;
+}
+$("#login-form").addEventListener("submit",async event=>{
+  event.preventDefault();const button=$("#login-button");button.disabled=true;status("#login-status","Signing in…");
+  try{await api("login",{method:"POST",body:JSON.stringify({password:$("#password").value})});$("#password").value="";await load();showDashboard()}
+  catch(error){status("#login-status",error.message,true)}
+  finally{button.disabled=false}
+});
+$("#logout").addEventListener("click",async()=>{try{await api("logout",{method:"POST",body:"{}"})}catch{}$("#dashboard").classList.add("hidden");$("#login-panel").classList.remove("hidden");status("#login-status","You have signed out.")});
+$("#save-store").addEventListener("click",saveStore);
+$("#add-product").addEventListener("click",()=>openEditor(null));
+$("#cancel-edit").addEventListener("click",()=>$("#editor").classList.add("hidden"));
+$("#save-product").addEventListener("click",saveProduct);
+$("#image-file").addEventListener("change",uploadImage);
+$("#p-image").addEventListener("input",()=>{$("#image-preview").src=$("#p-image").value.trim()});
+$("#add-category").addEventListener("click",async()=>{
+  const name=$("#new-category").value.trim();
+  if(!name||name.toLowerCase()==="all"){status("#category-status","Enter a category name other than All.",true);return}
+  if(store.catalog.categories.some(c=>c.toLowerCase()===name.toLowerCase())){status("#category-status","That category already exists.",true);return}
+  store.catalog.categories.push(name);
+  if(await saveCatalogue()){$("#new-category").value="";status("#category-status","Category added.")}
+});
 (async()=>{try{await api("me");await load();showDashboard()}catch{}})();
-</script></body></html>
+</script>
+</body>
+</html>
