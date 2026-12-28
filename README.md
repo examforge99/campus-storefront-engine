@@ -81,6 +81,17 @@ Configure these in the Vercel project settings before deploying the new branch:
 
 The public catalogue endpoint and product preview endpoints read `data/store.json` from the configured branch. Admin edits commit updates to that JSON file. Never expose `GITHUB_TOKEN`, `ADMIN_PASSWORD`, or `SESSION_SECRET` in frontend code.
 
+
+### Premium admin capabilities
+
+- Sign in at `/premium/admin/` using the server-configured admin password.
+- Manage Premium-only business details, WhatsApp contact, location, payment note, social link, opening hours, and automatic/manual store availability.
+- Create, rename, and remove categories. Categories with products cannot be deleted until those products are moved or removed.
+- Add, edit, remove, and share products. Product image uploads accept JPG, PNG, WEBP, and GIF up to 3 MB; uploaded files are committed under `assets/uploads/`.
+- Store and catalogue edits are committed to `data/store.json`. Image uploads are committed as separate files in the repository.
+
+The Basic storefront remains independent. Premium manual availability overrides the automatic opening-hours calculation; set it back to **Automatic from opening hours** to resume schedule-based status.
+
 ### Deployment note
 
 The admin cannot save persistent changes until the three required secrets are configured in Vercel. Deploy the branch after reviewing/merging the pull request, configure the environment variables, then test sign-in, product edits, and shared product links on WhatsApp and other social platforms.
