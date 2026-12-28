@@ -43,6 +43,20 @@
       .order-btn{min-height:38px;width:100%;padding:10px 8px}
       .bottom-band a{min-height:42px}
     }
+    .quantity-dialog{width:min(420px,calc(100% - 28px));max-width:none;padding:0;border:1px solid var(--line);border-radius:24px;background:var(--paper);color:var(--ink);box-shadow:0 24px 80px #142f2740}
+    .quantity-dialog::backdrop{background:#102b25a8;backdrop-filter:blur(3px)}
+    .quantity-panel{position:relative;padding:30px}
+    .dialog-close{position:absolute;right:17px;top:13px;width:34px;height:34px;border:0;border-radius:50%;background:var(--cream);color:var(--ink);font-size:23px;line-height:1;cursor:pointer}
+    .quantity-panel h2{font-family:"Playfair Display",serif;font-size:29px;margin:0 35px 8px 0}
+    .quantity-product{font-size:12px;color:var(--muted);margin-bottom:22px}
+    .quantity-label{display:block;font-size:11px;font-weight:700;margin-bottom:8px}
+    #order-quantity{width:100%;height:48px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-size:16px;outline-color:var(--gold)}
+    .quantity-total{display:flex;align-items:center;justify-content:space-between;margin:20px 0;font-size:12px;color:var(--muted)}
+    .quantity-total strong{font-size:19px;color:var(--forest)}
+    .quantity-submit{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border:0;border-radius:999px;background:var(--forest);color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+    .quantity-submit:disabled{opacity:.45;cursor:not-allowed}
+    .quantity-hint{text-align:center;font-size:10px;color:var(--muted);margin:12px 0 0}
+    @media(max-width:600px){.quantity-panel{padding:26px 21px}.quantity-panel h2{font-size:26px}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
   </style>
 </head>
@@ -54,7 +68,7 @@
         <span class="brand-mark" id="brand-mark">TM</span>
         <span><span class="brand-name" id="brand-name">TwoMunch</span><span class="brand-sub">Eat good. Feel good.</span></span>
       </a>
-      <div class="nav-right"><span class="open-state"><i class="dot" id="status-dot"></i><span id="status">Checking hours</span></span><a class="nav-order" id="nav-order" href="#" target="_blank" rel="noopener">Chat &amp; order ↗</a></div>
+      <div class="nav-right"><span class="open-state"><i class="dot" id="status-dot"></i><span id="status">Checking hours</span></span><a class="nav-order" id="nav-order" href="#menu">Choose &amp; order ↘</a></div>
     </nav>
 
     <main id="top">
@@ -80,10 +94,23 @@
         <p class="empty" id="empty">Nothing on the menu matches that search just yet.</p>
       </section>
 
-      <section class="bottom-band"><div><small>A craving? We've got you.</small><strong>Your next good meal is one message away.</strong></div><a id="bottom-order" href="#" target="_blank" rel="noopener">Start an order ↗</a></section>
+      <section class="bottom-band"><div><small>A craving? We've got you.</small><strong>Your next good meal is one message away.</strong></div><a id="bottom-order" href="#menu">Explore dishes ↗</a></section>
     </main>
     <footer><span class="footer-brand" id="footer-brand">TwoMunch</span><span>Freshly made for good moments.</span><span id="footer-location">OAU, Ile-Ife</span></footer>
   </div>
+  <dialog class="quantity-dialog" id="quantity-dialog" aria-labelledby="quantity-title">
+    <form id="quantity-form" class="quantity-panel">
+      <button class="dialog-close" id="quantity-close" type="button" aria-label="Close">×</button>
+      <div class="section-kicker">A little more or a little less?</div>
+      <h2 id="quantity-title">Choose your quantity</h2>
+      <p class="quantity-product" id="quantity-product"></p>
+      <label class="quantity-label" for="order-quantity">Quantity</label>
+      <input id="order-quantity" name="quantity" type="number" inputmode="numeric" min="1" max="99" step="1" value="1" required>
+      <div class="quantity-total"><span>Order total</span><strong id="quantity-total">₦0</strong></div>
+      <button class="quantity-submit" type="submit">Continue to WhatsApp ↗</button>
+      <p class="quantity-hint">You can review and confirm your order in WhatsApp.</p>
+    </form>
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -93,7 +120,22 @@
     const $=s=>document.querySelector(s);
     const money=n=>"₦"+Number(n||0).toLocaleString("en-NG");
     const wa=(message)=>"https://wa.me/"+String(SITE_CONFIG.store.whatsappNumber).replace(/\D/g,"")+"?text="+encodeURIComponent(message);
-    const orderMessage=p=>"Hello! I'd like to place an order.\n\nProduct: "+p.name+"\nDescription: "+p.desc+"\nPrice: "+money(p.price)+"\nQuantity: 1\n\nPlease confirm availability. Thank you!";
+    const orderMessage=(p,quantity)=>"Hello! I'd like to place an order.\n\nProduct: "+p.name+"\nDescription: "+(p.desc||"Made fresh for you.")+"\nUnit price: "+money(p.price)+"\nQuantity: "+quantity+"\nTotal: "+money(Number(p.price||0)*quantity)+"\n\nPlease confirm availability. Thank you!";
+    let selectedProduct=null;
+    function openQuantityDialog(product){
+      selectedProduct=product;
+      $("#quantity-product").textContent=product.name+" · "+money(product.price)+" each";
+      $("#order-quantity").value="1";
+      updateQuantityTotal();
+      $("#quantity-dialog").showModal();
+      $("#order-quantity").focus();
+    }
+    function updateQuantityTotal(){
+      const quantity=Number($("#order-quantity").value);
+      const valid=Number.isInteger(quantity)&&quantity>=1&&quantity<=99;
+      $("#quantity-total").textContent=valid&&selectedProduct?money(Number(selectedProduct.price||0)*quantity):"—";
+      $("#quantity-form button[type=submit]").disabled=!valid;
+    }
     function status(){
       const h=SITE_CONFIG.store.openingHours,now=new Date();
       const parts=new Intl.DateTimeFormat("en-GB",{timeZone:h.timezone,weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(now);
@@ -123,7 +165,7 @@
         const foot=document.createElement("div");foot.className="product-foot";
         const price=document.createElement("span");price.className="price";price.textContent=money(p.price);
         foot.append(price);
-        if(p.available){const btn=document.createElement("button");btn.className="order-btn";btn.type="button";btn.textContent="Order on WhatsApp ↗";btn.addEventListener("click",()=>window.open(wa(orderMessage(p)),"_blank","noopener"));foot.append(btn)}
+        if(p.available){const btn=document.createElement("button");btn.className="order-btn";btn.type="button";btn.textContent="Order on WhatsApp ↗";btn.addEventListener("click",()=>openQuantityDialog(p));foot.append(btn)}
         else{const sold=document.createElement("span");sold.className="sold";sold.textContent="Sold out";foot.append(sold)}
         body.append(cat,name,desc,foot);card.append(visual,body);$("#product-grid").append(card);
       });
@@ -141,13 +183,24 @@
       const assetPath=value=>typeof value==="string"&&value.startsWith("./assets/")?"../"+value:value;
       SITE_CONFIG.brand.logoUrl=assetPath(SITE_CONFIG.brand.logoUrl);
       SITE_CONFIG.catalog.products.forEach(p=>{p.imageUrl=assetPath(p.imageUrl);if(Array.isArray(p.images))p.images=p.images.map(assetPath)});
-      const general=wa("Hello "+SITE_CONFIG.brand.name+"! I'd like to know more about your menu and place an order. Thank you!");
-      $("#nav-order").href=general;$("#hero-order").href=general;$("#bottom-order").href=general;
+      const enquiry=wa("Hello "+SITE_CONFIG.brand.name+"! I have an enquiry about your menu. Please help me with some information. Thank you!");
+      $("#hero-order").href=enquiry;
+      $("#nav-order").href="#menu";$("#bottom-order").href="#menu";
       $("#brand-name").textContent=SITE_CONFIG.brand.name;$("#footer-brand").textContent=SITE_CONFIG.brand.name;
       $("#hero-location").textContent=SITE_CONFIG.store.location||"";$("#footer-location").textContent=SITE_CONFIG.store.location||"";
       $("#hero-image").src=SITE_CONFIG.store.heroImageUrl||"";
       $("#catalog-title").textContent=SITE_CONFIG.catalog.title||"The menu";
       $("#search").addEventListener("input",e=>{state.search=e.target.value.trim().toLowerCase().slice(0,100);products()});
+      $("#order-quantity").addEventListener("input",updateQuantityTotal);
+      $("#quantity-close").addEventListener("click",()=>$("#quantity-dialog").close());
+      $("#quantity-dialog").addEventListener("click",event=>{if(event.target===$("#quantity-dialog"))$("#quantity-dialog").close()});
+      $("#quantity-form").addEventListener("submit",event=>{
+        event.preventDefault();
+        const quantity=Number($("#order-quantity").value);
+        if(!selectedProduct||!Number.isInteger(quantity)||quantity<1||quantity>99)return;
+        window.open(wa(orderMessage(selectedProduct,quantity)),"_blank","noopener");
+        $("#quantity-dialog").close();
+      });
       const logo=SITE_CONFIG.brand.logoUrl;if(logo){const img=document.createElement("img");img.src=logo;img.alt=SITE_CONFIG.brand.name+" logo";img.onerror=()=>img.remove();$("#brand-mark").replaceChildren(img)}
       const params=new URLSearchParams(location.search);
       const requestedCategory=params.get("category");
