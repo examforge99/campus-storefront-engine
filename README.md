@@ -56,3 +56,31 @@ Set `imageUrl` to an empty string to use the built-in image fallback. Set `avail
 - Product images should use public HTTPS image URLs.
 - This template does not process payments. It sends order details to WhatsApp for the vendor to confirm.
 - The sample brand and product data are demo content. Replace them before using the site for a real vendor.
+
+
+## Shared catalogue, Premium storefront and admin
+
+Both the existing Basic storefront (`/`) and Premium storefront (`/premium/`) now read the same catalogue from `data/store.json`. The Basic layout is unchanged; only its data loading is routed through the shared endpoint.
+
+### Premium routes
+
+- `/premium/` — premium customer storefront.
+- `/premium/admin/` — password-protected catalogue and store settings.
+- `/premium/product/:id` — product-specific share URL with server-rendered Open Graph and Twitter metadata. When opened in a browser, it redirects into Premium, selects the product category, and scrolls to the product card.
+- `/sitemap.xml` — sitemap generated from the current catalogue.
+
+### Required Vercel environment variables
+
+Configure these in the Vercel project settings before deploying the new branch:
+
+- `ADMIN_PASSWORD`: a strong, unique admin password. Do not put it in source code or share it in chat.
+- `SESSION_SECRET`: a long random secret (at least 32 characters) used to sign the HttpOnly admin session cookie.
+- `GITHUB_TOKEN`: a fine-grained GitHub token with Contents read/write access to this repository. The admin uses it server-side to persist catalogue edits to GitHub.
+- `GITHUB_REPOSITORY`: optional; defaults to `examforge99/campus-storefront-engine`.
+- `GITHUB_BRANCH`: optional; defaults to `main`. Keep this set to the deployed production branch after merging.
+
+The public catalogue endpoint and product preview endpoints read `data/store.json` from the configured branch. Admin edits commit updates to that JSON file. Never expose `GITHUB_TOKEN`, `ADMIN_PASSWORD`, or `SESSION_SECRET` in frontend code.
+
+### Deployment note
+
+The admin cannot save persistent changes until the three required secrets are configured in Vercel. Deploy the branch after reviewing/merging the pull request, configure the environment variables, then test sign-in, product edits, and shared product links on WhatsApp and other social platforms.
