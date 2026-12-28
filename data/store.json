@@ -49,7 +49,8 @@
       "All",
       "Meals",
       "Drinks",
-      "Snacks"
+      "Snacks",
+      "Beverages"
     ],
     "showSoldOutProducts": true,
     "products": [
