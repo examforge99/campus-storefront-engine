@@ -105,7 +105,7 @@
       <h2 id="quantity-title">Choose your quantity</h2>
       <p class="quantity-product" id="quantity-product"></p>
       <label class="quantity-label" for="order-quantity">Quantity</label>
-      <input id="order-quantity" name="quantity" type="number" inputmode="numeric" min="1" max="99" step="1" value="1" required>
+      <input id="order-quantity" name="quantity" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" value="1" required>
       <div class="quantity-total"><span>Order total</span><strong id="quantity-total">₦0</strong></div>
       <button class="quantity-submit" type="submit">Continue to WhatsApp ↗</button>
       <p class="quantity-hint">You can review and confirm your order in WhatsApp.</p>
@@ -196,7 +196,7 @@
       $("#hero-image").src=SITE_CONFIG.store.heroImageUrl||"";
       $("#catalog-title").textContent=SITE_CONFIG.catalog.title||"The menu";
       $("#search").addEventListener("input",e=>{state.search=e.target.value.trim().toLowerCase().slice(0,100);products()});
-      $("#order-quantity").addEventListener("input",updateQuantityTotal);
+      $("#order-quantity").addEventListener("input",()=>{const input=$("#order-quantity");input.value=input.value.replace(/\D/g,"").slice(0,2);updateQuantityTotal()});
       $("#quantity-close").addEventListener("click",()=>$("#quantity-dialog").close());
       $("#quantity-dialog").addEventListener("click",event=>{if(event.target===$("#quantity-dialog"))$("#quantity-dialog").close()});
       $("#quantity-form").addEventListener("submit",event=>{
