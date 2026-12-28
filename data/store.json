@@ -1,12 +1,100 @@
 {
-  "brand":{"name":"TwoMunch","initials":"TM","tagline":"Eat Good. Feel Good.","eyebrow":"Freshly made for you","logoUrl":"./assets/puff-puff.jpg","instagramHandle":"twomunch"},
-  "theme":{"primary":"#047857","secondary":"#064e3b","accent":"#facc15","pageBackground":"#f5f7f6","fontFamily":"Poppins","headingFont":"Poppins","fontWeight":600,"headingWeight":800,"borderRadius":"20px","design":"classic"},
-  "store":{"heroImageUrl":"https://images.unsplash.com/photo-1604329760661-e71dc83f8f26?auto=format&fit=crop&w=1200&q=85","openingHours":{"open":"08:00","close":"22:00","days":[1,2,3,4,5,6],"timezone":"Africa/Lagos"},"location":"OAU, Ile-Ife","paymentNote":"Pay: Cash / Transfer","whatsappNumber":"2348054271432","currency":"₦","instagramEnabled":true,"stickyButtonText":"Chat & Order on WhatsApp"},
-  "catalog":{"title":"Explore our menu","showCategories":true,"categories":["All","Meals","Drinks","Snacks","Combos"],"showSoldOutProducts":true,"products":[
-    {"id":"jollof-chicken","name":"Jollof Rice + Chicken","category":"Meals","desc":"Rich and tasty jollof with grilled chicken.","price":1500,"available":true,"imageUrl":"./assets/jollofrice+chicken.jpg"},
-    {"id":"indomie-special","name":"Indomie Special","category":"Meals","desc":"Indomie with egg and sausage.","price":1200,"available":true,"imageUrl":"./assets/indomie-special.jpg"},
-    {"id":"milkshake","name":"Chocolate Milkshake","category":"Drinks","desc":"Creamy and refreshing.","price":800,"available":true,"imageUrl":"./assets/chocolate-milkshake.jpg"},
-    {"id":"puff-puff","name":"Puff-Puff","category":"Snacks","desc":"Soft, fluffy and freshly made.","price":500,"available":true,"imageUrl":"./assets/puff-puff.jpg"}
-  ]},
-  "ordering":{"askForQuantity":true,"maxQuantity":99,"includePriceInMessage":true,"greeting":"Hello! I'd like to place an order."}
+  "brand": {
+    "name": "TwoMunch",
+    "initials": "TM",
+    "tagline": "Eat Good. Feel Good.",
+    "eyebrow": "Freshly made for you",
+    "logoUrl": "./assets/puff-puff.jpg",
+    "instagramHandle": "twomunch"
+  },
+  "theme": {
+    "primary": "#047857",
+    "secondary": "#064e3b",
+    "accent": "#facc15",
+    "pageBackground": "#f5f7f6",
+    "fontFamily": "Poppins",
+    "headingFont": "Poppins",
+    "fontWeight": 600,
+    "headingWeight": 800,
+    "borderRadius": "20px",
+    "design": "classic"
+  },
+  "store": {
+    "heroImageUrl": "https://images.unsplash.com/photo-1604329760661-e71dc83f8f26?auto=format&fit=crop&w=1200&q=85",
+    "openingHours": {
+      "open": "08:00",
+      "close": "22:00",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "timezone": "Africa/Lagos"
+    },
+    "location": "OAU, Ile-Ife",
+    "paymentNote": "Pay: Cash / Transfer",
+    "whatsappNumber": "2348054271432",
+    "currency": "₦",
+    "instagramEnabled": true,
+    "stickyButtonText": "Chat & Order on WhatsApp",
+    "statusOverride": "automatic"
+  },
+  "catalog": {
+    "title": "Explore our menu",
+    "showCategories": true,
+    "categories": [
+      "All",
+      "Meals",
+      "Drinks",
+      "Snacks"
+    ],
+    "showSoldOutProducts": true,
+    "products": [
+      {
+        "id": "jollof-chicken",
+        "name": "Jollof Rice + Chicken",
+        "category": "Meals",
+        "desc": "Rich and tasty jollof with grilled chicken.",
+        "price": 1500,
+        "available": true,
+        "imageUrl": "./assets/jollofrice+chicken.jpg"
+      },
+      {
+        "id": "indomie-special",
+        "name": "Indomie Special",
+        "category": "Meals",
+        "desc": "Indomie with egg and sausage.",
+        "price": 1200,
+        "available": true,
+        "imageUrl": "./assets/indomie-special.jpg"
+      },
+      {
+        "id": "milkshake",
+        "name": "Chocolate Milkshake",
+        "category": "Drinks",
+        "desc": "Creamy and refreshing.",
+        "price": 800,
+        "available": true,
+        "imageUrl": "./assets/chocolate-milkshake.jpg"
+      },
+      {
+        "id": "puff-puff",
+        "name": "Puff-Puff",
+        "category": "Snacks",
+        "desc": "Soft, fluffy and freshly made.",
+        "price": 500,
+        "available": true,
+        "imageUrl": "./assets/puff-puff.jpg"
+      }
+    ]
+  },
+  "ordering": {
+    "askForQuantity": true,
+    "maxQuantity": 99,
+    "includePriceInMessage": true,
+    "greeting": "Hello! I'd like to place an order."
+  }
 }
