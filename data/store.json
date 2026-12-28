@@ -60,7 +60,7 @@
         "category": "Meals",
         "desc": "Rich and tasty jollof with grilled chicken.",
         "price": 2000,
-        "available": false,
+        "available": true,
         "imageUrl": "./assets/jollofrice+chicken.jpg"
       },
       {
