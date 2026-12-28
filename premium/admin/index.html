@@ -43,6 +43,27 @@ textarea{min-height:76px;resize:vertical}
 .hint{font-size:10px;color:#899087;line-height:1.6;margin-top:7px}.divider{height:1px;background:#ecece5;margin:19px 0}
 @media(max-width:720px){.wrap{padding:18px 12px 42px}.panel{padding:17px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.product{grid-template-columns:52px minmax(0,1fr)}.product-thumb{width:52px;height:52px}.product .tools{grid-column:1/-1;justify-content:flex-start}.section-head{align-items:flex-start;flex-direction:column}.section-head>.btn{align-self:flex-start}}
 @media(max-width:520px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.top{align-items:flex-start}.stat{padding:13px}.stat strong{font-size:24px}}
+.share-dialog{width:min(520px,calc(100% - 24px));max-width:none;max-height:90vh;overflow:auto;padding:0;border:1px solid #e7e8df;border-radius:22px;background:#fffefa;color:#1e2924;box-shadow:0 24px 80px #142f2740}
+.share-dialog::backdrop{background:#102b25a8;backdrop-filter:blur(3px)}
+.share-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:22px 22px 15px;border-bottom:1px solid #ecece5}
+.share-close{border:0;background:#edf1eb;color:#173b32;border-radius:50%;width:34px;height:34px;font-size:21px;cursor:pointer}
+.share-content{padding:20px 22px 23px}
+.share-preview{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center;border:1px solid #e7e8df;border-radius:15px;padding:11px;background:#fff}
+.share-preview img{width:112px;height:100px;object-fit:cover;border-radius:10px;background:#eef0e9}
+.share-preview strong{display:block;font:600 17px Georgia,serif;color:#173b32}
+.share-preview p{font-size:11px;line-height:1.5;color:#778078;margin:5px 0}
+.share-preview small{font-size:10px;color:#9a7131;font-weight:800}
+.share-url{display:flex;gap:8px;margin:15px 0}
+.share-url input{min-width:0;font-size:11px;background:#f7f8f4}
+.share-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.share-action{display:flex;align-items:center;justify-content:center;gap:8px;min-height:43px;text-decoration:none}
+.share-action.whatsapp{background:#e8f5ec;color:#176b39}
+.share-action.facebook{background:#edf2ff;color:#2855a5}
+.share-action.telegram{background:#e8f5fb;color:#1674a5}
+.share-action.native{background:#edf1eb;color:#173b32}
+.share-footnote{font-size:10px;color:#899087;line-height:1.6;margin:13px 0 0}
+@media(max-width:420px){.share-preview{grid-template-columns:84px minmax(0,1fr)}.share-preview img{width:84px;height:84px}.share-content{padding:16px}.share-head{padding:18px 16px 13px}.share-actions{gap:7px}}
+
 </style>
 </head>
 <body>
@@ -143,6 +164,29 @@ textarea{min-height:76px;resize:vertical}
 </div>
 </main>
 
+
+<dialog class="share-dialog" id="share-dialog" aria-labelledby="share-title">
+  <div class="share-head">
+    <div><div class="eyebrow">Product sharing</div><h2 class="h" id="share-title">Share product</h2><p class="muted">Preview the link card and choose where to share it.</p></div>
+    <button class="share-close" id="share-close" type="button" aria-label="Close">×</button>
+  </div>
+  <div class="share-content">
+    <div class="share-preview">
+      <img id="share-image" alt="Product preview">
+      <div><strong id="share-product-name"></strong><p id="share-product-description"></p><small id="share-product-price"></small></div>
+    </div>
+    <div class="share-url"><input id="share-link" type="url" readonly aria-label="Product share link"><button class="btn" id="copy-share-link" type="button">Copy</button></div>
+    <div class="share-actions">
+      <a class="btn share-action whatsapp" id="share-whatsapp" href="#" target="_blank" rel="noopener">WhatsApp ↗</a>
+      <a class="btn share-action facebook" id="share-facebook" href="#" target="_blank" rel="noopener">Facebook ↗</a>
+      <a class="btn share-action telegram" id="share-telegram" href="#" target="_blank" rel="noopener">Telegram ↗</a>
+      <button class="btn share-action native" id="share-native" type="button">More apps ↗</button>
+    </div>
+    <p class="share-footnote">The preview above is based on your product details. Social apps may fetch and display the live image preview after the link is shared. Instagram does not offer a standard web share link, so use More apps or Copy link.</p>
+    <p class="status" id="share-status" role="status"></p>
+  </div>
+</dialog>
+
 <script>
 const $=s=>document.querySelector(s);
 const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
@@ -212,6 +256,34 @@ function renderStats(){
   $("#stat-categories").textContent=used.length;
   $("#stat-status").textContent=store.store.statusOverride==="automatic"?"Auto":store.store.statusOverride==="open"?"Open":"Closed";
 }
+
+function productShareUrl(p){return new URL("/premium/product/"+encodeURIComponent(p.id),location.origin).href}
+function openShareDialog(p){
+  const url=productShareUrl(p),title=(p.name||"Product")+" | "+(store.brand.name||"Our store");
+  const description=p.desc||"Discover this product at "+(store.brand.name||"our store")+".";
+  const image=displayImageUrl(p.imageUrl);
+  $("#share-product-name").textContent=p.name||"Product";
+  $("#share-product-description").textContent=description;
+  $("#share-product-price").textContent=(store.store.currency||"₦")+Number(p.price||0).toLocaleString("en-NG");
+  $("#share-image").src=image;$("#share-image").style.visibility=image?"visible":"hidden";
+  $("#share-link").value=url;
+  const encodedUrl=encodeURIComponent(url),encodedText=encodeURIComponent(title+" "+description);
+  $("#share-whatsapp").href="https://wa.me/?text="+encodedText+"%0A"+encodedUrl;
+  $("#share-facebook").href="https://www.facebook.com/sharer/sharer.php?u="+encodedUrl;
+  $("#share-telegram").href="https://t.me/share/url?url="+encodedUrl+"&text="+encodedText;
+  $("#share-status").textContent="";
+  $("#share-dialog").showModal();
+}
+async function copyShareLink(){
+  const value=$("#share-link").value;
+  try{await navigator.clipboard.writeText(value);status("#share-status","Product link copied to clipboard.");}
+  catch{const input=$("#share-link");input.focus();input.select();status("#share-status","Select and copy the product link above.");}
+}
+async function shareToMoreApps(){
+  const url=$("#share-link").value,title=$("#share-product-name").textContent;
+  if(navigator.share){try{await navigator.share({title,text:"Check out "+title,url});}catch(error){if(error.name!=="AbortError")status("#share-status","Could not open the share sheet.",true);}}
+  else {await copyShareLink();status("#share-status","Your browser does not provide an app share sheet. The link is ready to copy.");}
+}
 function renderProducts(){
   const root=$("#products");root.replaceChildren();
   if(!store.catalog.products.length){const p=document.createElement("p");p.className="muted";p.textContent="No products yet. Add your first product to populate the storefront.";root.append(p)}
@@ -223,7 +295,7 @@ function renderProducts(){
     const chip=document.createElement("span");chip.className="chip"+(p.available===false?" off":"");chip.textContent=p.available===false?"Sold out":"Available";
     info.append(title,meta,chip);
     const tools=document.createElement("div");tools.className="tools";
-    const share=document.createElement("button");share.className="btn secondary";share.type="button";share.textContent="Copy link";share.onclick=async()=>{const url=location.origin+"/premium/product/"+p.id;try{await navigator.clipboard.writeText(url);status("#product-status","Product link copied.")}catch{status("#product-status",url)}};
+    const share=document.createElement("button");share.className="btn secondary";share.type="button";share.textContent="Share link";share.onclick=()=>openShareDialog(p);
     const edit=document.createElement("button");edit.className="btn secondary";edit.type="button";edit.textContent="Edit";edit.onclick=()=>openEditor(p);
     const del=document.createElement("button");del.className="btn danger";del.type="button";del.textContent="Delete";del.onclick=async()=>{if(!confirm("Delete "+p.name+" from the Premium catalogue?"))return;const previous=store.catalog.products;store.catalog.products=previous.filter(x=>x.id!==p.id);if(await saveCatalogue())status("#product-status","Product deleted.");else{store.catalog.products=previous;renderAll()}};
     tools.append(share,edit,del);card.append(img,info,tools);root.append(card);
@@ -304,6 +376,11 @@ async function saveProduct(){
   if(ok){$("#editor").classList.add("hidden");status("#product-status","Product saved successfully.");}
   else {store.catalog.products=previous;store.catalog.categories=previousCategories;renderAll()}
 }
+
+$("#share-close").addEventListener("click",()=>$("#share-dialog").close());
+$("#share-dialog").addEventListener("click",event=>{if(event.target===$("#share-dialog"))$("#share-dialog").close()});
+$("#copy-share-link").addEventListener("click",copyShareLink);
+$("#share-native").addEventListener("click",shareToMoreApps);
 $("#login-form").addEventListener("submit",async event=>{
   event.preventDefault();const button=$("#login-button");button.disabled=true;status("#login-status","Signing in…");
   try{await api("login",{method:"POST",body:JSON.stringify({password:$("#password").value})});$("#password").value="";await load();showDashboard()}
