@@ -55,12 +55,12 @@
     "products": [
       {
         "id": "jollof-chicken",
-        "name": "Jollof Rice + Chicken",
+        "name": "Jollof Rice with Chicken",
         "category": "Meals",
         "desc": "Rich and tasty jollof with grilled chicken.",
         "price": 2500,
         "available": true,
-        "imageUrl": "./assets/jollofrice+chicken.jpg"
+        "imageUrl": "./assets/uploads/1000495252-my7agws2-69e6b2.jpg"
       },
       {
         "id": "indomie-special",
