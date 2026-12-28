@@ -4,7 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#173b32">
-  <meta name="description" content="Discover the menu, explore fresh meals and place your order directly with the store.">\n  <meta name="robots" content="index,follow">\n  <link rel="canonical" href="https://campus-storefront-engine.vercel.app/premium/">
+  <meta name="description" content="Discover the menu, explore fresh meals and place your order directly with the store.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://campus-storefront-engine.vercel.app/premium/">
   <title>TwoMunch | The Good Food Edit</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,6 +28,21 @@
     .toast{position:fixed;left:50%;bottom:25px;transform:translate(-50%,15px);background:#142f27;color:white;padding:12px 17px;border-radius:999px;font-size:11px;opacity:0;pointer-events:none;transition:all .25s;z-index:5}.toast.show{opacity:1;transform:translate(-50%,0)}
     @media(max-width:850px){.hero{gap:25px}.hero-visual{height:400px}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-image{height:210px}.catalog{padding:30px 25px}.hero h1{font-size:58px}}
     @media(max-width:600px){.shell{width:min(100% - 30px,500px)}.nav{height:70px}.brand-mark{width:37px;height:37px}.brand-name{font-size:20px}.nav-right{gap:10px}.open-state{font-size:10px}.nav-order{padding:10px 13px;font-size:10px}.hero{display:flex;flex-direction:column;align-items:stretch;padding:42px 0 34px;gap:27px}.hero h1{font-size:53px;letter-spacing:-2px;margin:16px 0}.hero-copy{font-size:13px}.hero-note{margin-top:22px}.hero-visual{height:330px;margin:0 5px}.hero-photo{inset:0 18px 18px 25px;border-radius:145px 145px 22px 22px}.floating-stamp{width:83px;height:83px;top:27px}.floating-stamp b{font-size:18px}.hero-caption{left:43px;bottom:39px}.hero-caption strong{font-size:22px}.hero-side-note{padding:11px 13px}.catalog{padding:24px 15px 28px;border-radius:23px;margin-bottom:30px}.catalog-head{align-items:start;flex-direction:column;margin-bottom:18px}.catalog h2{font-size:32px}.search-box{width:100%}.categories{margin-right:-3px}.product-grid{gap:10px}.product-image{height:145px}.product-body{padding:11px}.product h3{font-size:16px}.product-desc{font-size:9px;min-height:42px}.product-foot{align-items:flex-start;flex-direction:column}.order-btn{width:100%;padding:10px}.price{font-size:13px}.bottom-band{padding:21px 18px;align-items:flex-start;flex-direction:column;margin-bottom:30px}.bottom-band strong{font-size:22px}.bottom-band a{align-self:flex-start}footer{font-size:9px}.footer-brand{font-size:15px}}
+    /* Keep interactive pills and buttons visually centered across browsers. */
+    .category,.order-btn,.nav-order,.primary-link,.bottom-band a{display:inline-flex;align-items:center;justify-content:center;line-height:1.2}
+    .category{flex:0 0 auto;min-height:36px}
+    .order-btn{white-space:nowrap;text-align:center}
+    @media(max-width:600px){
+      .nav-right{flex-shrink:0;min-width:0}
+      .open-state{white-space:nowrap;flex-shrink:0}
+      .nav-order{white-space:nowrap;min-height:38px}
+      .hero-actions{flex-wrap:wrap;gap:14px}
+      .categories{align-items:center;min-height:40px;overscroll-behavior-x:contain}
+      .category{min-height:38px;padding:10px 15px}
+      .product-foot{width:100%;align-items:stretch}
+      .order-btn{min-height:38px;width:100%;padding:10px 8px}
+      .bottom-band a{min-height:42px}
+    }
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
   </style>
 </head>
