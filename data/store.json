@@ -4,7 +4,7 @@
     "initials": "TM",
     "tagline": "Eat Good. Feel Good.",
     "eyebrow": "Freshly made for you",
-    "logoUrl": "./assets/puff-puff.jpg",
+    "logoUrl": "https://images.unsplash.com/photo-1604329760661-e71dc83f8f26?auto=format&fit=crop&w=1200&q=85",
     "instagramHandle": "twomunch"
   },
   "theme": {
@@ -24,6 +24,7 @@
     "openingHours": {
       "open": "08:00",
       "close": "22:00",
+      "timezone": "Africa/Lagos",
       "days": [
         1,
         2,
@@ -31,8 +32,7 @@
         4,
         5,
         6
-      ],
-      "timezone": "Africa/Lagos"
+      ]
     },
     "location": "OAU, Ile-Ife",
     "paymentNote": "Pay: Cash / Transfer",
