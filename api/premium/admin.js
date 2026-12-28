@@ -1,6 +1,6 @@
 const crypto=require("node:crypto");
 const REPO=process.env.GITHUB_REPOSITORY||"examforge99/campus-storefront-engine";
-const BRANCH=process.env.GITHUB_BRANCH||"main";
+const BRANCH=process.env.GITHUB_BRANCH||process.env.VERCEL_GIT_COMMIT_REF||"main";
 const PATH="data/store.json";
 const COOKIE="premium_admin";
 function sign(value){return crypto.createHmac("sha256",process.env.SESSION_SECRET).update(value).digest("hex")}
