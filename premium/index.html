@@ -120,7 +120,8 @@
     const $=s=>document.querySelector(s);
     const money=n=>"₦"+Number(n||0).toLocaleString("en-NG");
     const wa=(message)=>"https://wa.me/"+String(SITE_CONFIG.store.whatsappNumber).replace(/\D/g,"")+"?text="+encodeURIComponent(message);
-    const orderMessage=(p,quantity)=>"Hello! I'd like to place an order.\n\nProduct: "+p.name+"\nDescription: "+(p.desc||"Made fresh for you.")+"\nUnit price: "+money(p.price)+"\nQuantity: "+quantity+"\nTotal: "+money(Number(p.price||0)*quantity)+"\n\nPlease confirm availability. Thank you!";
+    const productLink=p=>new URL("/premium/product/"+encodeURIComponent(p.id),window.location.origin).href;
+    const orderMessage=(p,quantity)=>"Hello! I'd like to place an order.\n\nProduct: "+p.name+"\nDescription: "+(p.desc||"Made fresh for you.")+"\nUnit price: "+money(p.price)+"\nQuantity: "+quantity+"\nTotal: "+money(Number(p.price||0)*quantity)+"\nProduct link: "+productLink(p)+"\n\nPlease confirm availability. Thank you!";
     let selectedProduct=null;
     function openQuantityDialog(product){
       selectedProduct=product;
