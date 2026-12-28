@@ -67,8 +67,8 @@
         "name": "Indomie Special",
         "category": "Meals",
         "desc": "Indomie with egg and sausage.",
-        "price": 1200,
-        "available": true,
+        "price": 1500,
+        "available": false,
         "imageUrl": "./assets/indomie-special.jpg"
       },
       {
