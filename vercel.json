@@ -1,10 +1,19 @@
 {
   "rewrites": [
-    { "source": "/premium/product/:id", "destination": "/api/premium/product?id=:id" },
-    { "source": "/premium/share", "destination": "/api/premium/share" },
+    { "source": "/premium/product/:id", "destination": "/api/seo/page?type=product&id=:id" },
+    { "source": "/premium/share", "destination": "/api/seo/page?type=legacy-share" },
+    { "source": "/premium", "destination": "/api/seo/page?type=premium" },
+    { "source": "/premium/", "destination": "/api/seo/page?type=premium" },
+    { "source": "/basic", "destination": "/api/seo/page?type=basic" },
+    { "source": "/basic/", "destination": "/api/seo/page?type=basic" },
     { "source": "/share", "destination": "/api/share" },
     { "source": "/sitemap.xml", "destination": "/api/sitemap" }
   ],
+  "functions": {
+    "api/seo/page.js": {
+      "includeFiles": "{basic/index.html,premium/index.html}"
+    }
+  },
   "headers": [
     {
       "source": "/premium/admin/(.*)",
