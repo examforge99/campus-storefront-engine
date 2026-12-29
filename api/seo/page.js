@@ -45,7 +45,7 @@ function renderPreviewMetadata(meta, brand, product, currency) {
     "<title>" + esc(meta.title) + "</title>",
     '<meta name="description" content="' + esc(meta.description) + '">',
     '<link rel="canonical" href="' + esc(meta.canonical) + '">',
-    '<meta property="og:type" content="product">',
+    '<meta property="og:type" content="' + (product && product.name ? "product" : "website") + '">',
     '<meta property="og:site_name" content="' + esc(brand) + '">',
     '<meta property="og:title" content="' + esc(meta.title) + '">',
     '<meta property="og:description" content="' + esc(meta.description) + '">',
