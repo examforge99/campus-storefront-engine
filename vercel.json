@@ -11,7 +11,7 @@
   ],
   "functions": {
     "api/seo/page.js": {
-      "includeFiles": "{basic/index.html,premium/index.html}"
+      "includeFiles": "templates/*.html"
     }
   },
   "headers": [
