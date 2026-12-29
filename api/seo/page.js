@@ -1,6 +1,6 @@
 const fs = require("fs");
 const path = require("path");
-const { buildMetadata, injectMetadata, esc, absoluteUrl } = require("./metadata");
+const { buildMetadata, injectMetadata, esc } = require("./metadata");
 
 const REPO = process.env.GITHUB_REPOSITORY || "examforge99/campus-storefront-engine";
 const BRANCH = process.env.GITHUB_BRANCH || process.env.VERCEL_GIT_COMMIT_REF || "main";
@@ -34,13 +34,13 @@ function productPreview({ product, store, origin, id }) {
 
   return "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">" +
     "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
-    renderPreviewMetadata(meta, brand, product, currency) +
+    renderPreviewMetadata(meta, brand, product) +
     "<meta http-equiv=\"refresh\" content=\"0;url=" + esc(destination) + "\">" +
     "</head><body><p>Opening " + esc(meta.title) + "…</p>" +
     "<script>location.replace(" + JSON.stringify(destination) + ")</script></body></html>";
 }
 
-function renderPreviewMetadata(meta, brand, product, currency) {
+function renderPreviewMetadata(meta, brand, product) {
   const tags = [
     "<title>" + esc(meta.title) + "</title>",
     '<meta name="description" content="' + esc(meta.description) + '">',
@@ -75,17 +75,6 @@ module.exports = async function handler(req, res) {
       res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
       res.setHeader("Content-Type", "text/html; charset=utf-8");
       return res.status(200).send(productPreview({ product, store, origin, id }));
-    }
-
-    if (type === "legacy-share") {
-      const destination = "/premium/";
-      const meta = buildMetadata({ store, origin, pathname: destination });
-      res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
-      res.setHeader("Content-Type", "text/html; charset=utf-8");
-      return res.status(200).send("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">" +
-        renderPreviewMetadata(meta, meta.siteName, {}, "₦") +
-        "<meta http-equiv=\"refresh\" content=\"0;url=" + destination + "\"></head><body>" +
-        "<script>location.replace(" + JSON.stringify(destination) + ")</script></body></html>");
     }
 
     const page = type === "basic" ? "basic" : type === "premium" ? "premium" : "";
