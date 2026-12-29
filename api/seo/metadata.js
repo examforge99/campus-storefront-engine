@@ -31,7 +31,23 @@ function buildMetadata({ store, origin, pathname, product }) {
     };
   }
 
-  const pageLabel = pathname.startsWith("/basic") ? "Basic Storefront" : "Premium Storefront";
+  const isBasic = pathname.startsWith("/basic");
+  const isPremium = pathname.startsWith("/premium");
+
+  if (!isBasic && !isPremium) {
+    const title = name + " | Campus Storefront";
+    const description = "Discover Campus Storefront, the platform that helps campus businesses showcase products and make it easier for customers to order.";
+    return {
+      title,
+      description,
+      image: origin + "/assets/brand-logo-og.jpg",
+      canonical: origin + pathname,
+      siteName: "Campus Storefront",
+      type: "website"
+    };
+  }
+
+  const pageLabel = isBasic ? "Basic Storefront" : "Premium Storefront";
   const title = tagline ? name + " | " + tagline : name + " | " + pageLabel;
   const description = [
     tagline ? name + " — " + tagline + "." : "Explore " + name + " online.",
@@ -43,7 +59,7 @@ function buildMetadata({ store, origin, pathname, product }) {
     title,
     description,
     image: brandImage,
-    canonical: origin + (pathname.startsWith("/basic") ? "/basic/" : "/premium/"),
+    canonical: origin + (isBasic ? "/basic/" : "/premium/"),
     siteName: name,
     type: "website"
   };
