@@ -91,7 +91,7 @@ module.exports = async function handler(req, res) {
     const page = type === "basic" ? "basic" : type === "premium" ? "premium" : "";
     if (!page) return res.status(404).send("Page not found");
 
-    const filePath = path.join(process.cwd(), page, "index.html");
+    const filePath = path.join(process.cwd(), "templates", page + ".html");
     const html = fs.readFileSync(filePath, "utf8");
     const pathname = "/" + page + "/";
     const metadata = buildMetadata({ store, origin, pathname });
