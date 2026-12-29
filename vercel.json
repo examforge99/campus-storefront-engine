@@ -1,6 +1,8 @@
 {
   "rewrites": [
     { "source": "/premium/product/:id", "destination": "/api/premium/product?id=:id" },
+    { "source": "/premium", "destination": "/api/premium/home" },
+    { "source": "/premium/", "destination": "/api/premium/home" },
     { "source": "/sitemap.xml", "destination": "/api/sitemap" }
   ],
   "headers": [
