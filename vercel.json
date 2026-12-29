@@ -1,7 +1,9 @@
 {
+  "redirects": [
+    { "source": "/premium/share", "destination": "/premium/", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/premium/product/:id", "destination": "/api/seo/page?type=product&id=:id" },
-    { "source": "/premium/share", "destination": "/api/seo/page?type=legacy-share" },
     { "source": "/premium", "destination": "/api/seo/page?type=premium" },
     { "source": "/premium/", "destination": "/api/seo/page?type=premium" },
     { "source": "/basic", "destination": "/api/seo/page?type=basic" },
