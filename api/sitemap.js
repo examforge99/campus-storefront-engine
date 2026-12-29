@@ -6,7 +6,7 @@ module.exports=async function handler(req,res){
   if(!r.ok)throw new Error("store unavailable");
   const f=await r.json(),store=JSON.parse(Buffer.from(f.content.replace(/\n/g,""),"base64").toString("utf8"));
   const base="https://"+(req.headers["x-forwarded-host"]||req.headers.host);
-  const urls=[base+"/premium/"];
+  const urls=[base+"/",base+"/basic/",base+"/premium/"];
   (store.catalog.products||[]).forEach(p=>urls.push(base+"/premium/product/"+encodeURIComponent(p.id)));
   const xml='<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(u=>'<url><loc>'+u.replace(/&/g,"&amp;")+'</loc></url>').join("")+'</urlset>';
   res.setHeader("Content-Type","application/xml; charset=utf-8");res.setHeader("Cache-Control","s-maxage=300, stale-while-revalidate=600");return res.status(200).send(xml);
