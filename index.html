@@ -172,6 +172,12 @@ header{position:sticky;top:0;z-index:50}
  .carousel-track,.gallery-track{scroll-behavior:auto}
 }
 
+
+/* Final gallery layout: one centred, full-width slide at a time */
+.horizontal-gallery{width:100%;max-width:100%;min-width:0;overflow:hidden}
+.horizontal-gallery .gallery-track{display:flex;gap:0;width:100%;max-width:100%;min-width:0;scroll-snap-type:x mandatory;scroll-padding-inline:0}
+.horizontal-gallery .gallery-track>.gallery-card,
+.horizontal-gallery.admin-gallery .gallery-track>.gallery-card{flex:0 0 100%;width:100%;min-width:100%;max-width:100%;margin:0;scroll-snap-align:center;scroll-snap-stop:always}
 </style>
 </head>
 <body>
@@ -235,7 +241,7 @@ if(showcaseTrack){
 document.querySelectorAll("[data-gallery]").forEach(gallery=>{
  const track=gallery.querySelector(".gallery-track");
  if(!track)return;
- const step=()=>Math.max(220,Math.min(track.clientWidth*.82,track.querySelector(".gallery-card")?.getBoundingClientRect().width+14||280));
+ const step=()=>track.clientWidth;
  let timer=null,resumeTimer=null,hovered=false,touching=false;
  const advance=()=>{const end=track.scrollWidth-track.clientWidth;if(end<=4)return;if(track.scrollLeft>=end-8)track.scrollTo({left:0,behavior:"smooth"});else track.scrollBy({left:step(),behavior:"smooth"})};
  const start=()=>{clearInterval(timer);timer=setInterval(()=>{if(!hovered&&!touching)advance()},3600)};
