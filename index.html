@@ -78,6 +78,100 @@ footer{border-top:1px solid #1d3151;padding:29px 0 27px;color:#8295b4;font-size:
 @media(max-width:680px){.gallery-card{flex-basis:82%;}.gallery-card>img{height:190px}.admin-gallery .gallery-card{flex-basis:88%}.admin-gallery .gallery-card>img{height:220px}}
 @media(prefers-reduced-motion:reduce){.gallery-track{scroll-behavior:auto}}
 
+
+/* Responsive layout hardening */
+html{scroll-padding-top:86px}
+body{overflow-x:clip}
+img,svg{max-width:100%}
+.shell,.hero-content{min-width:0}
+header{position:sticky;top:0;z-index:50}
+.nav{min-width:0}
+.brand{min-width:0}
+.brand-copy{min-width:0}
+.hero-content{position:relative}
+.hero h1{overflow-wrap:break-word}
+.problem-grid,.features,.showcase-grid,.plan-grid,.steps,.admin-showcase,.prices{min-width:0}
+.info-card,.feature,.step,.plan-card,.price-card{min-width:0}
+.showcase-grid>*,.admin-showcase>*,.admin-share>*{min-width:0}
+.admin-gallery{display:block;max-width:100%;overflow:hidden}
+.admin-gallery .gallery-track{display:flex;max-width:100%;overflow-x:auto}
+.prices{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.price-card{display:flex;flex-direction:column}
+.price-card ul{flex:1}
+.price-card .btn{margin-top:auto}
+.plan-image img,.plan-feature img,.admin-share img{max-width:100%}
+.gallery-track,.carousel-track{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.gallery-card{max-width:calc(100vw - 42px)}
+@media(max-width:1050px){
+ .prices{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .price-card:last-child{grid-column:1/-1;width:min(100%,560px);justify-self:center}
+ .showcase-grid,.admin-showcase{gap:28px}
+}
+@media(max-width:760px){
+ html{scroll-padding-top:76px}
+ header{z-index:50}
+ .nav{height:68px;gap:10px}
+ .brand{font-size:15px;gap:8px}
+ .brand-mark{width:35px;height:35px;flex:0 0 35px}
+ .brand small{font-size:7px;letter-spacing:1.1px}
+ .menu{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;padding:0;border:1px solid #304665;border-radius:12px;background:#142744;color:#fff;font-size:21px;cursor:pointer}
+ .navlinks{top:calc(100% + 7px);left:15px;right:15px;z-index:60;max-height:calc(100dvh - 90px);overflow-y:auto}
+ .hero{min-height:unset;padding:64px 0 58px}
+ .hero h1{max-width:620px;font-size:clamp(38px,9vw,54px);line-height:1.1;letter-spacing:-1.8px}
+ .hero-actions{align-items:stretch}
+ .hero-actions .btn{min-height:46px}
+ .section{padding:58px 0}
+ .problem-grid,.showcase-grid,.admin-showcase,.plan-grid{grid-template-columns:minmax(0,1fr)}
+ .features,.steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .showcase-grid,.admin-showcase{gap:24px}
+ .split-copy h2{font-size:clamp(28px,7vw,36px)}
+ .image-frame{min-width:0}
+ .image-frame img{max-height:420px}
+ .plan-feature,.plan-feature.reverse,.admin-share{grid-template-columns:minmax(0,1fr)}
+ .plan-feature.reverse img{order:0}
+ .admin-gallery{display:block}
+ .admin-gallery .gallery-track{display:flex}
+ .prices{grid-template-columns:minmax(0,1fr)}
+ .price-card:last-child{grid-column:auto;width:100%}
+ .price-desc{min-height:0}
+ .footer-row{align-items:flex-start;flex-direction:column}
+ .footer-links{gap:12px 16px}
+ .final-cta{padding:40px 20px}
+}
+@media(max-width:420px){
+ .shell{width:calc(100% - 28px)}
+ .hero-content{width:calc(100% - 28px)}
+ .hero{padding:53px 0 48px}
+ .hero h1{font-size:clamp(35px,10vw,43px);letter-spacing:-1.5px}
+ .hero-actions{display:grid;grid-template-columns:1fr}
+ .hero-actions .btn{width:100%}
+ .section{padding:49px 0}
+ .section-head h2,.split-copy h2{font-size:28px}
+ .features,.steps{gap:8px}
+ .feature{padding:14px 11px}
+ .feature h3{font-size:11px;line-height:1.4}
+ .feature p{font-size:10px}
+ .info-card{padding:18px}
+ .gallery-card{flex-basis:86%}
+ .admin-gallery .gallery-card{flex-basis:90%}
+ .slide img{height:270px}
+ .slide figcaption strong{font-size:13px}
+ .plan-heading h3{font-size:23px}
+ .price-card{padding:20px}
+ .faq summary{padding:15px;font-size:11px}
+ .final-cta h2{font-size:28px}
+}
+@media(max-width:350px){
+ .brand{font-size:13px}
+ .brand small{font-size:6px;letter-spacing:.8px}
+ .hero h1{font-size:35px}
+ .features,.steps{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ .carousel-track,.gallery-track{scroll-behavior:auto}
+}
+
 </style>
 </head>
 <body>
