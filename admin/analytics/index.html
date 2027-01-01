@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en-NG">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#09152d">
+<title>Marketing Analytics | Campus Storefront</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;color:#eaf0ff;background:#09152d;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0}.wrap{max-width:1180px;margin:auto;padding:25px 20px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px}.brand{font-weight:850;font-size:19px}.brand small{display:block;color:#8da5ca;font-size:9px;letter-spacing:1.7px;text-transform:uppercase;margin-top:4px}
+.panel,.stat{background:#101f3b;border:1px solid #263b60;border-radius:18px;padding:20px}.login{max-width:430px;margin:10vh auto}.h{font-size:25px;margin:5px 0 8px}.muted{color:#a7b7d1;font-size:12px;line-height:1.65}.eyebrow{color:#ffc928;font-size:10px;letter-spacing:1.8px;font-weight:800;text-transform:uppercase}
+input,select{width:100%;padding:12px;border:1px solid #385071;border-radius:10px;background:#09152d;color:#fff;font:inherit}.field{display:grid;gap:7px;margin-top:18px}label{font-size:11px;font-weight:750;color:#c4d0e5}
+.btn{border:0;border-radius:999px;background:#ffc928;color:#101a2c;padding:11px 16px;font-weight:850;cursor:pointer}.btn.secondary{background:#1b3155;color:#eaf0ff}.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:17px}.status{font-size:12px;color:#a7b7d1;min-height:18px}.status.error{color:#ff9a91}.hidden{display:none!important}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 0 14px}.head h1{margin:0;font-size:25px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.stat span{display:block;color:#a7b7d1;font-size:11px}.stat strong{display:block;font-size:29px;margin-top:8px}.stat small{color:#8da5ca;font-size:10px}
+.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:14px}.bar-row{display:grid;grid-template-columns:110px 1fr 40px;align-items:center;gap:10px;margin:13px 0;font-size:11px}.bar{height:9px;border-radius:20px;background:#203657;overflow:hidden}.bar i{display:block;height:100%;border-radius:20px;background:#4b86fa}.bar-row b{text-align:right;font-variant-numeric:tabular-nums}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:600px;font-size:11px}th,td{text-align:left;padding:12px 9px;border-bottom:1px solid #263b60;vertical-align:top}th{color:#a7b7d1;font-size:10px}td{color:#eaf0ff}.pill{display:inline-block;padding:4px 8px;border-radius:99px;background:#1c355a;color:#c5d8ff;font-size:9px}
+@media(max-width:760px){.wrap{padding:17px 12px 40px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.panel{padding:16px}.stat{padding:14px}.head{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div class="brand">Campus Storefront<small>Private marketing analytics</small></div><a class="muted" href="/">← Website</a></header>
+<section id="login" class="panel login"><div class="eyebrow">Private workspace</div><h1 class="h">Marketing analytics</h1><p class="muted">Sign in with the existing Campus Storefront admin password.</p><form id="login-form"><div class="field"><label for="password">Admin password</label><input id="password" type="password" autocomplete="current-password" required></div><div class="actions"><button class="btn" type="submit">Sign in</button></div></form><p id="login-status" class="status" role="status"></p></section>
+<section id="dashboard" class="hidden">
+<div class="head"><div><div class="eyebrow">Website performance</div><h1>Visitor journeys</h1><p class="muted">Consent-based events from the marketing homepage and Terms page. No form contents or contact details are shown.</p></div><div class="actions"><label for="range">Period</label><select id="range"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select><button class="btn secondary" id="refresh">Refresh</button><button class="btn secondary" id="logout">Sign out</button></div></div>
+<div class="stats">
+<div class="stat"><span>Page views</span><strong id="views">0</strong><small>Consent-based views</small></div>
+<div class="stat"><span>Browser sessions</span><strong id="sessions">0</strong><small>Random tab session IDs</small></div>
+<div class="stat"><span>Button / link clicks</span><strong id="clicks">0</strong><small>Recorded interactions</small></div>
+<div class="stat"><span>WhatsApp clicks</span><strong id="whatsapp">0</strong><small>Contact intent, not message contents</small></div>
+</div>
+<div class="grid">
+<section class="panel"><div class="eyebrow">Navigation</div><h2 class="h">Most viewed pages</h2><div id="pages"></div></section>
+<section class="panel"><div class="eyebrow">Marketing funnel</div><h2 class="h">Journey progression</h2><div id="funnel"></div><p class="muted">Counts are sessions that generated each event, not identified people.</p></section>
+</div>
+<section class="panel" style="margin-top:14px"><div class="eyebrow">Recent activity</div><h2 class="h">Session journeys</h2><p class="muted">Each row is a consented browser-tab session. Events are shown in time order; session IDs are not displayed.</p><div class="table-wrap"><table><thead><tr><th>Session</th><th>First page</th><th>Journey events</th><th>Last activity (local)</th></tr></thead><tbody id="journeys"><tr><td colspan="4">Loading…</td></tr></tbody></table></div><p id="data-status" class="status" role="status"></p></section>
+</section></main>
+<script>
+const $=id=>document.getElementById(id);
+const login=$("login"),dashboard=$("dashboard"),status=$("login-status");
+async function api(url,options={}){const r=await fetch(url,{credentials:"same-origin",cache:"no-store",...options});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Request failed");return d}
+function showDashboard(){login.classList.add("hidden");dashboard.classList.remove("hidden");load()}
+async function load(){ $("data-status").textContent="Loading analytics…";try{const data=await api("/api/premium/analytics?days="+$("range").value);render(data.events||[]);$("data-status").textContent=data.truncated?"Showing the newest 10,000 events. Narrow the date range for a complete view.":"Analytics loaded."; }catch(e){$("data-status").textContent=e.message}}
+function render(events){
+ const count=name=>events.filter(e=>e.event_name===name).length;
+ const ids=new Set(events.map(e=>e.session_id));
+ $("views").textContent=count("page_view").toLocaleString();
+ $("sessions").textContent=ids.size.toLocaleString();
+ $("clicks").textContent=count("click").toLocaleString();
+ $("whatsapp").textContent=count("whatsapp_click").toLocaleString();
+ const pageCounts={};events.filter(e=>e.event_name==="page_view").forEach(e=>pageCounts[e.page_path]=(pageCounts[e.page_path]||0)+1);
+ const pages=Object.entries(pageCounts).sort((a,b)=>b[1]-a[1]);const max=Math.max(1,...pages.map(x=>x[1]));
+ $("pages").innerHTML=pages.length?pages.map(([p,n])=>'<div class="bar-row"><span>'+escapeHtml(p)+'</span><div class="bar"><i style="width:'+(n/max*100)+'%"></i></div><b>'+n+'</b></div>').join(""):'<p class="muted">No consented page views yet.</p>';
+ const sessionHas=(predicate)=>{const map=new Map();events.forEach(e=>{if(predicate(e))map.set(e.session_id,true)});return map.size};
+ const funnel=[["Homepage viewed",sessionHas(e=>e.event_name==="page_view"&&e.page_path==="/")],["Terms viewed",sessionHas(e=>e.event_name==="page_view"&&e.page_path==="/terms/")],["Agreement continued",sessionHas(e=>e.event_name==="agreement_continue")],["Agreement recorded",sessionHas(e=>e.event_name==="agreement_recorded")],["WhatsApp clicked",sessionHas(e=>e.event_name==="whatsapp_click")]];
+ const fmax=Math.max(1,...funnel.map(x=>x[1]));
+ $("funnel").innerHTML=funnel.map(([label,n])=>'<div class="bar-row"><span>'+label+'</span><div class="bar"><i style="width:'+(n/fmax*100)+'%"></i></div><b>'+n+'</b></div>').join("");
+ const grouped=new Map();events.slice().sort((a,b)=>new Date(a.occurred_at)-new Date(b.occurred_at)).forEach(e=>{if(!grouped.has(e.session_id))grouped.set(e.session_id,[]);grouped.get(e.session_id).push(e)});
+ const rows=Array.from(grouped.values()).sort((a,b)=>new Date(b[b.length-1].occurred_at)-new Date(a[a.length-1].occurred_at)).slice(0,30);
+ $("journeys").innerHTML=rows.length?rows.map((list,i)=>{const first=list.find(e=>e.event_name==="page_view")||list[0];const steps=list.map(e=>labelEvent(e)).join(" → ");return '<tr><td><span class="pill">Visit '+(i+1)+'</span></td><td>'+escapeHtml(first.page_path)+'</td><td>'+escapeHtml(steps)+'</td><td>'+new Date(list[list.length-1].occurred_at).toLocaleString()+'</td></tr>'}).join(""):'<tr><td colspan="4">No consented journeys recorded yet.</td></tr>';
+}
+function labelEvent(e){const names={page_view:"Viewed "+e.page_path,click:"Clicked "+(e.element_key||"link/button"),plan_select:"Selected "+(e.element_key||"plan"),package_select:"Selected "+(e.element_key||"package"),terms_accept:"Accepted terms checkbox",agreement_continue:"Continued to agreement",agreement_recorded:"Agreement recorded",whatsapp_click:"WhatsApp contact clicked",faq_toggle:"Opened FAQ",gallery_action:"Used image gallery",menu_toggle:"Toggled menu"};return names[e.event_name]||e.event_name}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("login-form").addEventListener("submit",async e=>{e.preventDefault();status.textContent="Signing in…";try{await api("/api/premium/admin?action=login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:$("password").value})});$("password").value="";showDashboard()}catch(err){status.textContent=err.message;status.classList.add("error")}});
+$("logout").addEventListener("click",async()=>{try{await api("/api/premium/admin?action=logout",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"})}catch(_){}dashboard.classList.add("hidden");login.classList.remove("hidden")});
+$("refresh").addEventListener("click",load);$("range").addEventListener("change",load);
+api("/api/premium/analytics?days=30").then(()=>showDashboard()).catch(()=>{});
+</script></body></html>
