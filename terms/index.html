@@ -111,6 +111,8 @@ footer{font-size:12px}
  .footlinks a{font-size:11px}
 }
 
+
+.agreement-form{display:grid;gap:18px}.agreement-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.agreement-grid label{display:grid;gap:7px;color:#33425c;font-size:13px;font-weight:700}.agreement-grid input{width:100%;min-width:0;padding:13px;border:1px solid #cbd6e8;border-radius:10px;background:#fff;color:#101c35;font:inherit}.agreement-grid input:focus{outline:2px solid #4b86fa55;border-color:#4b86fa}.agreement-confirm{color:#33425c!important}.agreement-form>.continue{width:100%}.agreement-status{margin:0;color:#53617b;font-size:13px;line-height:1.6}.agreement-status.error{color:#a33131}.agreement-honey{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}@media(max-width:600px){.agreement-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -166,6 +168,22 @@ footer{font-size:12px}
 </div>
 </section>
 <section class="shell accept"><label class="agree"><input type="checkbox" id="acceptTerms"><span>I have read, understood and agree to the applicable <a href="#rentalPanel" id="agreementLink">Terms &amp; Conditions</a> for the selected package.</span></label><button class="continue" id="continueBtn" type="button" disabled>Continue&nbsp; →</button></section>
+<section class="shell document" id="agreementFormPanel" hidden aria-labelledby="agreementFormTitle">
+<div class="doc-head"><div class="doc-icon">✓</div><div><small>One final step</small><h2 id="agreementFormTitle">Agreement details</h2></div></div>
+<p class="intro" id="agreementPackageSummary">Complete these details to record your agreement and continue to WhatsApp.</p>
+<form id="agreementForm" class="agreement-form">
+<div class="agreement-grid">
+<label>Full name<input name="fullName" autocomplete="name" maxlength="100" required></label>
+<label>Business / store name<input name="businessName" autocomplete="organization" maxlength="120" required></label>
+<label>WhatsApp number<input name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="e.g. 08012345678" required></label>
+<label>Email (optional)<input name="email" type="email" autocomplete="email" maxlength="160"></label>
+</div>
+<label class="agree agreement-confirm"><input type="checkbox" name="confirm" required><span>I confirm that the details above are accurate and that I agree to the selected package terms.</span></label>
+<div class="agreement-honey" aria-hidden="true"><label>Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<button class="continue" id="submitAgreement" type="submit">Record agreement &amp; continue to WhatsApp →</button>
+<p id="agreementStatus" class="agreement-status" role="status" aria-live="polite"></p>
+</form>
+</section>
 </main>
 <footer><div class="shell foot"><div><strong>Campus Storefront</strong><div style="margin-top:5px">Give your business a home online.</div></div><nav class="footlinks"><a href="/#features">Features</a><a href="/#packages">Pricing</a><a href="/#faq">FAQs</a><a href="/">Home</a></nav><div>© <span id="year"></span> Campus Storefront</div></div></footer>
 <script>
@@ -173,7 +191,10 @@ const rentalTab=document.getElementById('rentalTab'),purchaseTab=document.getEle
 let selected='rental';
 function choosePlan(plan){selected=plan;const rental=plan==='rental';rentalTab.classList.toggle('active',rental);purchaseTab.classList.toggle('active',!rental);rentalTab.setAttribute('aria-selected',String(rental));purchaseTab.setAttribute('aria-selected',String(!rental));rentalPanel.hidden=!rental;purchasePanel.hidden=rental;accept.checked=false;continueBtn.disabled=true;agreementLink.href=rental?'#rentalPanel':'#purchasePanel';}
 rentalTab.addEventListener('click',()=>choosePlan('rental'));purchaseTab.addEventListener('click',()=>choosePlan('purchase'));accept.addEventListener('change',()=>{continueBtn.disabled=!accept.checked;});
-continueBtn.addEventListener('click',()=>{if(!accept.checked)return;window.location.href='/#packages';});
+const agreementFormPanel=document.getElementById('agreementFormPanel'),agreementForm=document.getElementById('agreementForm'),agreementStatus=document.getElementById('agreementStatus'),agreementPackageSummary=document.getElementById('agreementPackageSummary');
+function getSelectedPackage(){if(selected==='rental')return {key:'premium-rental',name:'Premium Storefront Rental',price:'₦3,000 / month'};const premium=document.querySelector('.purchase-option[data-package="premium"]').classList.contains('active');return premium?{key:'premium-purchase',name:'Premium Storefront Purchase',price:'₦20,000 one-time'}:{key:'basic-purchase',name:'Basic Storefront Purchase',price:'₦8,000 one-time'};}
+continueBtn.addEventListener('click',()=>{if(!accept.checked)return;const plan=getSelectedPackage();agreementPackageSummary.textContent=plan.name+' · '+plan.price+'. Your agreement will be recorded before WhatsApp opens.';agreementFormPanel.hidden=false;agreementFormPanel.scrollIntoView({behavior:'smooth',block:'start'});});
+agreementForm.addEventListener('submit',async event=>{event.preventDefault();if(!accept.checked)return;const submit=document.getElementById('submitAgreement');const data=new FormData(agreementForm);if(data.get('website'))return;const plan=getSelectedPackage();const payload={fullName:String(data.get('fullName')||'').trim(),businessName:String(data.get('businessName')||'').trim(),whatsapp:String(data.get('whatsapp')||'').trim(),email:String(data.get('email')||'').trim(),packageKey:plan.key,packageName:plan.name,packagePrice:plan.price,termsVersion:'2027-01-01',accepted:true};submit.disabled=true;submit.textContent='Recording agreement…';agreementStatus.className='agreement-status';agreementStatus.textContent='Saving your agreement securely…';try{const response=await fetch('/api/agreements',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'We could not record the agreement. Please try again.');const message=['Hello Campus Storefront, I have reviewed and accepted the terms and would like to proceed.','Agreement reference: '+result.reference,'Name: '+payload.fullName,'Business: '+payload.businessName,'WhatsApp: '+payload.whatsapp,'Selected package: '+plan.name,'Price: '+plan.price,'Terms version: '+payload.termsVersion].join('\n');agreementStatus.textContent='Agreement recorded. Opening WhatsApp now…';window.location.href='https://wa.me/2348054271432?text='+encodeURIComponent(message);}catch(error){agreementStatus.className='agreement-status error';agreementStatus.textContent=error.message||'Unable to record your agreement. Please try again.';submit.disabled=false;submit.textContent='Record agreement & continue to WhatsApp →';}});
 document.getElementById('year').textContent=new Date().getFullYear();
 const packageButtons=[...document.querySelectorAll('.purchase-option')],packageNote=document.getElementById('selectedPackageNote');
 function choosePurchasePackage(which){const basic=which==='basic';packageButtons.forEach(button=>{const active=button.dataset.package===which;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active))});packageNote.textContent='You are viewing the '+(basic?'Basic Storefront (₦8,000)':'Premium Storefront (₦20,000)')+' one-time purchase terms.';const payment=document.querySelector('#purchasePanel .terms-list .term:first-child .term-body p');if(payment)payment.textContent='The '+(basic?'Basic':'Premium')+' Storefront one-time setup costs '+(basic?'₦8,000':'₦20,000')+'. The selected package and final amount will be confirmed before payment. Work begins after payment is confirmed and the required business information is received.';const access=document.querySelector('#purchasePanel .terms-list .term:nth-child(2) .term-body ul');if(access){const items=access.querySelectorAll('li');if(items.length>=7)items[6].textContent=basic?'Initial testing, deployment and storefront link handover.':'Initial testing, deployment, storefront link and Premium admin dashboard access handover.'}}
