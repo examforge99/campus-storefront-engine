@@ -94,6 +94,9 @@
     if (document.getElementById("cs-consent-banner")) return;
     banner = document.createElement("section");
     banner.id = "cs-consent-banner";
+    const style = document.createElement("style");
+    style.textContent = "#cs-consent-banner{position:fixed;z-index:99999;left:18px;right:18px;bottom:18px;max-width:860px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:22px;padding:18px 20px;border:1px solid #385071;border-radius:16px;background:#101f3b;color:#f7f9ff;box-shadow:0 18px 60px #0008;font:13px/1.5 system-ui,sans-serif}#cs-consent-banner p{margin:5px 0;color:#c1cce0;font-size:12px}#cs-consent-banner a{color:#9fc0ff}#cs-consent-banner .cs-consent-actions{display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0}#cs-consent-banner button{border:0;border-radius:999px;padding:10px 13px;font-size:11px;font-weight:800;cursor:pointer;background:#ffc928;color:#101a2c}#cs-consent-banner button[data-cs-choice=reject]{background:#203657;color:#fff}@media(max-width:650px){#cs-consent-banner{left:10px;right:10px;bottom:10px;display:block;padding:15px}#cs-consent-banner .cs-consent-actions{margin-top:12px}#cs-consent-banner button{flex:1}}";
+    document.head.appendChild(style);
     banner.setAttribute("role", "dialog");
     banner.setAttribute("aria-label", "Analytics preferences");
     banner.innerHTML = '<div class="cs-consent-copy"><strong>Help us improve Campus Storefront</strong><p>With your permission, we use privacy-conscious analytics to understand page visits and button interactions. We do not collect form contents or contact details. You can change your choice at any time.</p><a href="/privacy/">Read our Privacy Notice</a></div><div class="cs-consent-actions"><button type="button" data-cs-choice="reject">Reject optional analytics</button><button type="button" data-cs-choice="accept">Accept analytics</button></div>';
