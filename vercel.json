@@ -1,15 +1,40 @@
 {
   "redirects": [
-    { "source": "/premium/share", "destination": "/premium/", "permanent": true }
+    {
+      "source": "/premium/share",
+      "destination": "/premium/",
+      "permanent": true
+    }
   ],
   "rewrites": [
-    { "source": "/premium/product/:id", "destination": "/api/seo/page?type=product&id=:id" },
-    { "source": "/premium", "destination": "/api/seo/page?type=premium" },
-    { "source": "/premium/", "destination": "/api/seo/page?type=premium" },
-    { "source": "/basic", "destination": "/api/seo/page?type=basic" },
-    { "source": "/basic/", "destination": "/api/seo/page?type=basic" },
-    { "source": "/share", "destination": "/api/share" },
-    { "source": "/sitemap.xml", "destination": "/api/sitemap" }
+    {
+      "source": "/premium/product/:id",
+      "destination": "/api/seo/page?type=product&id=:id"
+    },
+    {
+      "source": "/premium",
+      "destination": "/api/seo/page?type=premium"
+    },
+    {
+      "source": "/premium/",
+      "destination": "/api/seo/page?type=premium"
+    },
+    {
+      "source": "/basic",
+      "destination": "/api/seo/page?type=basic"
+    },
+    {
+      "source": "/basic/",
+      "destination": "/api/seo/page?type=basic"
+    },
+    {
+      "source": "/share",
+      "destination": "/api/share"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    }
   ],
   "functions": {
     "api/seo/page.js": {
@@ -20,10 +45,42 @@
     {
       "source": "/premium/admin/(.*)",
       "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Referrer-Policy", "value": "same-origin" }
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "same-origin"
+        }
       ]
+    },
+    {
+      "source": "/admin/analytics/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "same-origin"
+        }
+      ]
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/premium/analytics?cleanup=1",
+      "schedule": "15 2 * * *"
     }
   ]
 }
