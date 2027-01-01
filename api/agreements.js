@@ -9,7 +9,7 @@ const ALLOWED_PACKAGES = {
 };
 
 function clean(value, max) {
-  return String(value || "").trim().replace(/[\\r\\n\\t]+/g, " ").slice(0, max);
+  return String(value || "").trim().replace(/[\r\n\t]+/g, " ").slice(0, max);
 }
 
 module.exports = async function handler(req, res) {
@@ -43,8 +43,8 @@ module.exports = async function handler(req, res) {
   if (!fullName || !businessName || !whatsapp || !plan || body.accepted !== true || body.termsVersion !== TERMS_VERSION) {
     return res.status(400).json({ error: "Please complete the required fields and confirm the current terms." });
   }
-  if (!/^[+0-9()\\s.-]{7,24}$/.test(whatsapp)) return res.status(400).json({ error: "Enter a valid WhatsApp number." });
-  if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return res.status(400).json({ error: "Enter a valid email address." });
+  if (!/^[+0-9()\s.-]{7,24}$/.test(whatsapp)) return res.status(400).json({ error: "Enter a valid WhatsApp number." });
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: "Enter a valid email address." });
   if (!process.env.RESEND_API_KEY || !process.env.RESEND_FROM_EMAIL) {
     return res.status(503).json({ error: "Agreement email delivery is not configured yet. Please contact us on WhatsApp." });
   }
@@ -79,7 +79,7 @@ module.exports = async function handler(req, res) {
         from: process.env.RESEND_FROM_EMAIL,
         to: [INBOX],
         subject: "New Campus Storefront agreement · " + reference,
-        text: lines.join("\\n")
+        text: lines.join("\n")
       })
     });
     if (!delivery.ok) {
