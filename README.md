@@ -116,7 +116,7 @@ The tracker does not intentionally collect names, email addresses, phone numbers
 2. Run `data/analytics-schema.sql` in the Supabase SQL Editor.
 3. Add these Vercel environment variables to the marketing site's project:
    - `SUPABASE_URL`: the Supabase project URL.
-   - `SUPABASE_SERVICE_ROLE_KEY`: the server-only service-role key. Never add this to browser code or commit it to GitHub.
+   - `SUPABASE_SECRET_KEY`: the current server-only Supabase secret key (`sb_secret_...`). Never add this to browser code or commit it to GitHub. The API also supports the legacy `SUPABASE_SERVICE_ROLE_KEY` variable during migration.
    - `CRON_SECRET`: a long random secret used to authorize scheduled 90-day event cleanup.
 4. Redeploy after the variables are configured.
 5. Visit `/admin/analytics/` and sign in using the existing Premium admin password. Analytics read access reuses the existing signed admin session; it does not create a second password.
