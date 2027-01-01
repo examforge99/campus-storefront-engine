@@ -95,3 +95,39 @@ The Basic storefront at `/basic/` remains independent. Premium manual availabili
 ### Deployment note
 
 The admin cannot save persistent changes until the three required secrets are configured in Vercel. Deploy the branch after reviewing/merging the pull request, configure the environment variables, then test sign-in, product edits, and shared product links on WhatsApp and other social platforms.
+
+
+## Privacy-first marketing analytics
+
+The public marketing homepage and Terms page include an optional, consent-gated first-party event tracker. Visitors can accept or reject optional analytics; rejecting does not block site access. The public privacy notice is available at `/privacy/`.
+
+### What is recorded after consent
+
+- Page views on the marketing homepage, Terms page and Privacy page.
+- Clicks on links and buttons using fixed element identifiers (not visible text or form values).
+- Package/plan selection, Terms checkbox interaction, agreement-form progression, successful agreement recording and WhatsApp contact clicks.
+- A random 128-bit browser-tab session identifier, page path, limited destination category/path, referring hostname, broad device class and event timestamp.
+
+The tracker does not intentionally collect names, email addresses, phone numbers, agreement form values, WhatsApp message contents, URL query strings, precise location, IP addresses, user-agent strings, keystrokes or screen recordings. Agreement form records remain separate from analytics. The random session identifier is pseudonymous session data, not a claim that the data is fully anonymous.
+
+### One-time setup
+
+1. Create/use the Supabase project intended for the Campus Storefront marketing website.
+2. Run `data/analytics-schema.sql` in the Supabase SQL Editor.
+3. Add these Vercel environment variables to the marketing site's project:
+   - `SUPABASE_URL`: the Supabase project URL.
+   - `SUPABASE_SERVICE_ROLE_KEY`: the server-only service-role key. Never add this to browser code or commit it to GitHub.
+   - `CRON_SECRET`: a long random secret used to authorize scheduled 90-day event cleanup.
+4. Redeploy after the variables are configured.
+5. Visit `/admin/analytics/` and sign in using the existing Premium admin password. Analytics read access reuses the existing signed admin session; it does not create a second password.
+6. Test both Accept and Reject on the public site. Only accepted sessions should create events.
+
+The Vercel Cron job calls the protected cleanup route once daily and removes events older than 90 days. Confirm the cron is active in Vercel after deployment. If the environment variables or SQL table are not configured, analytics collection/dashboard requests will report that storage is unavailable; the public website and agreement flow remain independent.
+
+### Operational and privacy notes
+
+- Analytics collection is opt-in and can be withdrawn from the Privacy Notice page.
+- Admin analytics access is protected by the existing admin session.
+- The Supabase table has Row Level Security enabled and no public policies; the service-role key is used only by the serverless API.
+- Do not add personal form fields, message text, full URLs or identifiers to event payloads.
+- This implementation is a technical privacy baseline, not a legal certification. Review the notice, lawful basis, processor arrangements, retention and visitor-rights workflow against the business's actual practices and applicable Nigerian data-protection requirements before production use.
