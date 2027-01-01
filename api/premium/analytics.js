@@ -87,6 +87,14 @@ module.exports = async function handler(req, res) {
       if (!response.ok) return res.status(502).json({ error: "Could not save analytics event" });
       return res.status(202).json({ ok: true });
     }
+    if (req.method === "GET" && String(req.query.cleanup || "") === "1") {
+      const expected = process.env.CRON_SECRET;
+      if (!expected || !safeEqual(String(req.headers.authorization || ""), "Bearer " + expected)) return res.status(401).json({ error: "Unauthorized" });
+      const cutoff = new Date(Date.now() - 90 * 86400000).toISOString();
+      const cleanup = await db("cs_analytics_events?occurred_at=lt." + encodeURIComponent(cutoff), { method: "DELETE", headers: { Prefer: "return=minimal" } });
+      if (!cleanup.ok) return res.status(502).json({ error: "Analytics retention cleanup failed" });
+      return res.status(200).json({ ok: true });
+    }
     if (req.method === "GET") {
       if (!valid(req)) return res.status(401).json({ error: "Please sign in to the admin workspace" });
       const days = Math.min(90, Math.max(1, Number(req.query.days) || 30));
