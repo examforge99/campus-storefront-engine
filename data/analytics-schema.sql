@@ -1,7 +1,9 @@
 -- Campus Storefront privacy-first marketing analytics
--- Run this once in the Supabase SQL Editor for the project used by the marketing site.
+-- Isolated from ExamLogic's public and jamb_engine schemas.
 
-create table if not exists public.cs_analytics_events (
+create schema if not exists campus_storefront;
+
+create table if not exists campus_storefront.cs_analytics_events (
   id bigint generated always as identity primary key,
   session_id text not null check (session_id ~ '^[a-f0-9]{32}$'),
   event_name text not null check (event_name in (
@@ -18,18 +20,13 @@ create table if not exists public.cs_analytics_events (
 );
 
 create index if not exists cs_analytics_events_occurred_at_idx
-  on public.cs_analytics_events (occurred_at desc);
+  on campus_storefront.cs_analytics_events (occurred_at desc);
 create index if not exists cs_analytics_events_session_idx
-  on public.cs_analytics_events (session_id, occurred_at);
+  on campus_storefront.cs_analytics_events (session_id, occurred_at);
 
-alter table public.cs_analytics_events enable row level security;
-revoke all on public.cs_analytics_events from anon, authenticated;
-grant all on public.cs_analytics_events to service_role;
-
--- Automatic deletion after 90 days. Supabase Cron must be enabled for this scheduled job.
--- If pg_cron is available, uncomment and run the following:
--- select cron.schedule(
---   'delete-old-campus-storefront-analytics',
---   '15 2 * * *',
---   $$delete from public.cs_analytics_events where occurred_at < now() - interval '90 days'$$
--- );
+alter table campus_storefront.cs_analytics_events enable row level security;
+revoke all on schema campus_storefront from public, anon, authenticated;
+grant usage on schema campus_storefront to service_role;
+revoke all on campus_storefront.cs_analytics_events from public, anon, authenticated;
+grant all on campus_storefront.cs_analytics_events to service_role;
+grant usage, select on sequence campus_storefront.cs_analytics_events_id_seq to service_role;
