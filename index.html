@@ -286,6 +286,26 @@ document.querySelectorAll("[data-gallery]").forEach(gallery=>{
 });
 
 document.querySelectorAll(".faq details").forEach(item=>item.addEventListener("toggle",()=>{if(!item.open)return;document.querySelectorAll(".faq details[open]").forEach(other=>{if(other!==item)other.open=false})}));
+
+/* Reusable image preview for storefront screenshots */
+(()=>{
+ const lightbox=document.getElementById("imageLightbox");
+ if(!lightbox)return;
+ const image=lightbox.querySelector(".image-lightbox-image"),title=lightbox.querySelector(".image-lightbox-title"),count=lightbox.querySelector(".image-lightbox-count"),stage=lightbox.querySelector(".image-lightbox-stage"),closeButton=lightbox.querySelector(".image-lightbox-close"),zoomButton=lightbox.querySelector(".image-lightbox-zoom"),previousButton=lightbox.querySelector(".image-lightbox-prev"),nextButton=lightbox.querySelector(".image-lightbox-next");
+ let items=[],activeIndex=0,lastFocused=null,touchStartX=0;
+ const refresh=()=>{items=Array.from(document.querySelectorAll(".carousel-track img, [data-gallery] img, .admin-share img"));items.forEach(img=>{img.classList.add("image-lightbox-trigger");img.tabIndex=0;img.setAttribute("role","button");img.setAttribute("aria-label","View larger: "+(img.alt||"Storefront screenshot"))})};
+ const render=()=>{const item=items[activeIndex];if(!item)return;image.src=item.currentSrc||item.src;image.alt=item.alt||"Storefront screenshot";title.textContent=item.closest("figure")?.querySelector("figcaption strong")?.textContent||item.closest(".gallery-card")?.querySelector("h4")?.textContent||item.alt||"Storefront preview";count.textContent=(activeIndex+1)+" / "+items.length;previousButton.hidden=items.length<2;nextButton.hidden=items.length<2;image.classList.remove("zoomed");zoomButton.setAttribute("aria-label","Zoom image");zoomButton.textContent="⌕";stage.scrollTop=0;stage.scrollLeft=0};
+ const open=img=>{refresh();activeIndex=items.indexOf(img);if(activeIndex<0)return;lastFocused=document.activeElement;render();lightbox.classList.add("open");document.body.classList.add("lightbox-open");closeButton.focus()};
+ const close=()=>{lightbox.classList.remove("open");document.body.classList.remove("lightbox-open");image.classList.remove("zoomed");if(lastFocused?.focus)lastFocused.focus()};
+ const move=step=>{if(!items.length)return;activeIndex=(activeIndex+step+items.length)%items.length;render()};
+ document.addEventListener("click",event=>{const img=event.target.closest(".carousel-track img, [data-gallery] img, .admin-share img");if(img)open(img)});
+ document.addEventListener("keydown",event=>{const img=event.target.closest?.(".carousel-track img, [data-gallery] img, .admin-share img");if(img&&(event.key==="Enter"||event.key===" ")){event.preventDefault();open(img);return}if(!lightbox.classList.contains("open"))return;if(event.key==="Escape")close();if(event.key==="ArrowLeft")move(-1);if(event.key==="ArrowRight")move(1)});
+ closeButton.addEventListener("click",close);previousButton.addEventListener("click",()=>move(-1));nextButton.addEventListener("click",()=>move(1));
+ zoomButton.addEventListener("click",()=>{const zoomed=image.classList.toggle("zoomed");zoomButton.textContent=zoomed?"−":"⌕";zoomButton.setAttribute("aria-label",zoomed?"Fit image to screen":"Zoom image")});
+ image.addEventListener("click",()=>zoomButton.click());lightbox.addEventListener("click",event=>{if(event.target===lightbox)close()});
+ stage.addEventListener("touchstart",event=>{touchStartX=event.changedTouches[0].screenX},{passive:true});stage.addEventListener("touchend",event=>{const delta=event.changedTouches[0].screenX-touchStartX;if(Math.abs(delta)>65)move(delta<0?1:-1)},{passive:true});
+ refresh();
+})();
 </script>
 
 <div class="image-lightbox" id="imageLightbox" role="dialog" aria-modal="true" aria-label="Storefront image preview">
