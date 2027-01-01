@@ -62,6 +62,8 @@
     } catch (_) {}
   }
   function keyFor(el) {
+    const detail = el.closest("details");
+    if (detail && el.tagName === "SUMMARY") return detail.id || (detail.classList.contains("term") ? "terms_accordion" : "accordion");
     return el.getAttribute("data-analytics") || el.id || el.getAttribute("data-package") || el.getAttribute("aria-label") || el.tagName.toLowerCase();
   }
   function destinationFor(el) {
@@ -72,7 +74,7 @@
       if (url.hostname === "wa.me" || /(^|\.)whatsapp\.com$/.test(url.hostname)) return "whatsapp";
       if (url.origin !== location.origin) return "external";
       const path = url.pathname.endsWith("/") ? url.pathname : url.pathname + "/";
-      return ALLOWED_PAGES.has(path) ? path : (url.hash ? pagePath : path.slice(0, 120));
+      return (ALLOWED_PAGES.has(path) ? path : path.slice(0, 110)) + (url.hash ? url.hash.slice(0, 40) : "");
     } catch (_) { return ""; }
   }
   function trackClick(el) {
@@ -127,7 +129,7 @@
     else mountBanner();
   }
   document.addEventListener("click", function (event) {
-    const el = event.target.closest && event.target.closest("a,button,[role='button']");
+    const el = event.target.closest && event.target.closest("a,button,summary,[role='button']");
     if (!el || el.closest("#cs-consent-banner")) return;
     trackClick(el);
   }, true);
