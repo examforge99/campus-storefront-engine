@@ -42,13 +42,14 @@ function cleanPath(value) {
 async function db(path, options = {}) {
   const base = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!base || !key) throw new Error("Analytics storage is not configured. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.");
+  if (!base || !key) throw new Error("Analytics storage is not configured. Set SUPABASE_URL and SUPABASE_SECRET_KEY.");
   return fetch(base.replace(/\/$/, "") + "/rest/v1/" + path, {
     ...options,
     headers: {
       apikey: key,
       Authorization: "Bearer " + key,
       "Content-Type": "application/json",
+      ...(options.method === "POST" ? { "Content-Profile": "campus_storefront" } : { "Accept-Profile": "campus_storefront" }),
       ...(options.headers || {})
     }
   });
