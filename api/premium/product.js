@@ -1,4 +1,4 @@
-const REPO=process.env.GITHUB_REPOSITORY||"examforge99/campus-storefront";
+const REPO=process.env.GITHUB_REPOSITORY||"examforge99/campus-storefront-engine";
 const BRANCH=process.env.GITHUB_BRANCH||process.env.VERCEL_GIT_COMMIT_REF||"main";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=(value,currency)=>currency+Number(value||0).toLocaleString("en-NG");
