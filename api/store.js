@@ -1,4 +1,4 @@
-const REPO = process.env.GITHUB_REPOSITORY || "examforge99/campus-storefront";
+const REPO = process.env.GITHUB_REPOSITORY || "examforge99/campus-storefront-engine";
 const BRANCH = process.env.GITHUB_BRANCH || process.env.VERCEL_GIT_COMMIT_REF || "main";
 const PATH = "data/store.json";
 async function readStore(){
