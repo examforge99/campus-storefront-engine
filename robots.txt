@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /premium/admin/
-Sitemap: https://campus-storefront-web.vercel.app/sitemap.xml
+Sitemap: https://campus-storefront-engine.vercel.app/sitemap.xml
