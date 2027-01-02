@@ -2,7 +2,7 @@ const fs = require("fs");
 const path = require("path");
 const { buildMetadata, injectMetadata, esc } = require("./metadata");
 
-const REPO = process.env.GITHUB_REPOSITORY || "examforge99/campus-storefront";
+const REPO = process.env.GITHUB_REPOSITORY || "examforge99/campus-storefront-engine";
 const BRANCH = process.env.GITHUB_BRANCH || process.env.VERCEL_GIT_COMMIT_REF || "main";
 
 async function loadStore() {
@@ -16,7 +16,7 @@ async function loadStore() {
 }
 
 function getOrigin(req) {
-  const hostHeader = req.headers["x-forwarded-host"] || req.headers.host || "campus-storefront-web.vercel.app";
+  const hostHeader = req.headers["x-forwarded-host"] || req.headers.host || "campus-storefront-engine.vercel.app";
   const host = String(hostHeader).split(",")[0].trim();
   return "https://" + host;
 }
