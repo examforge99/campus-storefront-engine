@@ -1,4 +1,4 @@
-# Campus Storefront Engine
+# Campus Storefront
 
 A mobile-first, zero-build white-label storefront for Nigerian campus and local vendors. Customers browse products and place orders through WhatsApp.
 
@@ -76,7 +76,7 @@ Configure these in the Vercel project settings before deploying the new branch:
 - `ADMIN_PASSWORD`: a strong, unique admin password. Do not put it in source code or share it in chat.
 - `SESSION_SECRET`: a long random secret (at least 32 characters) used to sign the HttpOnly admin session cookie.
 - `GITHUB_TOKEN`: a fine-grained GitHub token with Contents read/write access to this repository. The admin uses it server-side to persist catalogue edits to GitHub.
-- `GITHUB_REPOSITORY`: optional; defaults to `examforge99/campus-storefront-engine`.
+- `GITHUB_REPOSITORY`: optional; defaults to `examforge99/campus-storefront`.
 - `GITHUB_BRANCH`: optional; defaults to `main`. Keep this set to the deployed production branch after merging.
 
 The public catalogue endpoint and product preview endpoints read `data/store.json` from the configured branch. Admin edits commit updates to that JSON file. Never expose `GITHUB_TOKEN`, `ADMIN_PASSWORD`, or `SESSION_SECRET` in frontend code.
